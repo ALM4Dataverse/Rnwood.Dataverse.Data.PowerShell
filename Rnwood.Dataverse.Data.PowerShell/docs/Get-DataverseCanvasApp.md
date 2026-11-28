@@ -26,6 +26,8 @@ Get-DataverseCanvasApp [[-Name] <String>] [-DisplayName <String>] [-Unmanaged] [
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 Retrieves Canvas apps from a Dataverse environment. You can retrieve apps by ID, name pattern, or display name pattern. By default, the document content (.msapp file) is excluded for performance reasons.
 
 ## EXAMPLES

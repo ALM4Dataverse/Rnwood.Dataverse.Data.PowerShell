@@ -21,8 +21,8 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
 		/// <summary>
 		/// Request to execute
 		/// </summary>
-		[Parameter(ParameterSetName = "Request", Mandatory = true, HelpMessage = "Request to execute", ValueFromRemainingArguments = true, ValueFromPipeline = true)]
-		public OrganizationRequest Request { get; set; }
+		[Parameter(ParameterSetName = "Request", Mandatory = true, HelpMessage = "Request to execute. The module uses isolated SDK assemblies; use New-DataverseSdkObject or ConvertTo-DataverseSdkObject for SDK requests created outside this module.", ValueFromRemainingArguments = true, ValueFromPipeline = true)]
+		public object Request { get; set; }
 		/// <summary>
 		/// Name of the Dataverse request to execute. This should be the message name (e.g., WhoAmI, RetrieveMultiple, or a custom action name like myapi_EscalateCase).
 		/// </summary>
@@ -174,22 +174,27 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
 			}
 			else
 			{
-				if (ParameterSetName == "NameAndInputs")
+				OrganizationRequest request;
+				if (ParameterSetName == "Request")
 				{
-					Request = new OrganizationRequest(RequestName);
-					Request.Parameters.AddRange(Parameters.Cast<DictionaryEntry>().Select(e => new KeyValuePair<string, object>((string)e.Key, UnwrapPSObject(e.Value))));
+					request = (OrganizationRequest)DataverseSdkObjectConverter.Convert(Request, typeof(OrganizationRequest));
+				}
+				else
+				{
+					request = new OrganizationRequest(RequestName);
+					request.Parameters.AddRange(Parameters.Cast<DictionaryEntry>().Select(e => new KeyValuePair<string, object>((string)e.Key, UnwrapPSObject(e.Value))));
 				}
 
 				// Apply bypass parameters to the request
-				QueryHelpers.ApplyBypassBusinessLogicExecution(Request, BypassBusinessLogicExecution, BypassBusinessLogicExecutionStepIds);
+				QueryHelpers.ApplyBypassBusinessLogicExecution(request, BypassBusinessLogicExecution, BypassBusinessLogicExecutionStepIds);
 
 				// If batching is enabled, queue the request for batch execution
 				if (_batchProcessor != null)
 				{
-					var inputObj = Request != null ? PSObject.AsPSObject(Request) : null;
+					var inputObj = request != null ? PSObject.AsPSObject(request) : null;
 					var context = new RequestOperationContext(
 						inputObj,
-						Request,
+						request,
 						Retries,
 						InitialRetryDelay,
 						WriteVerbose,
@@ -198,16 +203,16 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
 						ShouldProcess,
 						_entityConverter);
 
-					context.Request = Request;
+					context.Request = request;
 					context.RetriesRemaining = Retries;
 
-					WriteVerbose($"Added request {Request?.GetType().Name ?? RequestName} to batch");
+					WriteVerbose($"Added request {request?.GetType().Name ?? RequestName} to batch");
 					_batchProcessor.QueueOperation(context);
 				}
 				else
 				{
 					// Non-batched: execute with retry wrapper already provided by base class
-					var response = ExecuteWithRetry(Request);
+					var response = ExecuteWithRetry(request);
 					
 					// Convert response to PSObject if we have a converter
 					if (_entityConverter != null)

@@ -21,6 +21,8 @@ Invoke-DataverseSql [-Sql] <String> [-UseTdsEndpoint] [-Timeout <Int32>] [-Param
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 Sql4Cds is a powerfull engine which can translate many SELECT, INSERT, UPDATE and DELETE Sql queries and execute them against Dataverse. This Cmdlet uses Sql4Cds to execute such queries.
 
 If the query returns a result set, it will output to the pipeline with an object per row having a property per column in the result set.

@@ -21,6 +21,8 @@ Remove-DataverseRecord [-InputObject <PSObject>] -TableName <String> [-Id <Guid>
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 The `TableName` and `Id` can be read from the pipeline when piping in a record obtained from `get-dataverserecord` instead of being specified separately. This allows you to delete a stream of records from the pipeline.
 
 **Finding Records:**

@@ -20,6 +20,8 @@ Set-DataverseSolutionComponent [-SolutionName] <String> [-ComponentId] <Guid> [-
 
 ## DESCRIPTION
 
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+
 This cmdlet adds or updates a solution component in an unmanaged Dataverse solution. 
 
 **Key behavior:** Dataverse does not allow updating the "root component behavior" directly. When you need to change the behavior (e.g., from "Include Subcomponents" to "Do Not Include Subcomponents"), this cmdlet automatically:

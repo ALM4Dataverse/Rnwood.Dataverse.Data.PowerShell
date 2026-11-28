@@ -26,6 +26,8 @@ Set-DataverseConnectionAsDefault [-Clear] [-ProgressAction <ActionPreference>] [
 ## DESCRIPTION
 Sets the specified Dataverse connection as the default connection for cmdlets that don't specify a connection. This allows other cmdlets to use this connection without explicitly passing the -Connection parameter.
 
+The `ServiceClient` must come from this module's isolated SDK assembly. Convert external connections with `ConvertTo-DataverseSdkObject` before passing them.
+
 ## EXAMPLES
 
 ### Example 1
@@ -54,7 +56,7 @@ Accept wildcard characters: False
 ```
 
 ### -Connection
-DataverseConnection instance obtained from Get-DataverseConnection cmdlet.
+DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 
 ```yaml
 Type: ServiceClient

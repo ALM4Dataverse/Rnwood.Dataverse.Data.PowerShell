@@ -29,6 +29,8 @@ Set-DataverseDynamicPluginAssembly -SourceFile <String> -Name <String> [-Framewo
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 This cmdlet compiles C# source code into a plugin assembly using the Roslyn compiler, embeds build metadata (source code, references, strong name) in the assembly, uploads it to Dataverse, and automatically discovers and manages plugin types. Plugin types are classes that implement the `Microsoft.Xrm.Sdk.IPlugin` interface.
 
 **Important**: All dynamic plugin assemblies are automatically registered in **Sandbox isolation mode** for security. Full-trust mode is not supported.

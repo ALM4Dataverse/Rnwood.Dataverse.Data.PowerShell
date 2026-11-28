@@ -67,6 +67,8 @@ Remove-DataverseFormEventHandler -FormId <Guid> -EventName <String> -FunctionNam
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 The Remove-DataverseFormEventHandler cmdlet removes JavaScript event handlers from Dataverse forms. It supports four event location types:
 - **Form-level events**: Events at the form root
 - **Attribute-level events**: Events with an attribute property

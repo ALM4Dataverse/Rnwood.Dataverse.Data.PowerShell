@@ -15,7 +15,7 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         /// <summary>
         /// Gets or sets the Dataverse connection to set as default.
         /// </summary>
-        [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = SetParameterSet, HelpMessage = "DataverseConnection instance obtained from Get-DataverseConnection cmdlet.")]
+        [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = SetParameterSet, HelpMessage = "Dataverse connection from Get-DataverseConnection. External SDK connections must first be converted with ConvertTo-DataverseSdkObject.")]
         public ServiceClient Connection { get; set; }
 
         /// <summary>

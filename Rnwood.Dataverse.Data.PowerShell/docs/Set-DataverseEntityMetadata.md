@@ -456,7 +456,7 @@ Accept wildcard characters: False
 ```
 
 ### -Connection
-DataverseConnection instance obtained from Get-DataverseConnection cmdlet.
+DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 
 If not provided, uses the default connection set via `Get-DataverseConnection -SetAsDefault`.
 
@@ -530,6 +530,8 @@ This parameter is useful for:
 The EntityMetadata object must have a valid MetadataId and LogicalName.
 
 **Tip**: Retrieve EntityMetadata using `Get-DataverseEntityMetadata`, modify properties, then pass to this cmdlet.
+
+`EntityMetadata` must be from this module's isolated SDK assembly. Use `ConvertTo-DataverseSdkObject` when the object was created by another SDK assembly.
 
 ```yaml
 Type: EntityMetadata

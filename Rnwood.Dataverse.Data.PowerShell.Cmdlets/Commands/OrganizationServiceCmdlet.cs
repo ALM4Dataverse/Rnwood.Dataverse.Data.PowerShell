@@ -22,7 +22,7 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
 		/// <summary>
 		/// Gets or sets the Dataverse connection to use for the cmdlet.
 		/// </summary>
-		[Parameter(Mandatory = false, HelpMessage = "DataverseConnection instance obtained from Get-DataverseConnection cmdlet. If not provided, uses the default connection set via Get-DataverseConnection -SetAsDefault.")]
+		[Parameter(Mandatory = false, HelpMessage = "Dataverse connection from Get-DataverseConnection. SDK assemblies are isolated by this module; convert external connections with ConvertTo-DataverseSdkObject before passing them. If omitted, uses the default connection.")]
         public virtual ServiceClient Connection 
 		{ 
 			get { return _connection; }

@@ -53,7 +53,7 @@ Retrieves published entity key metadata for the account table using the metadata
 ## PARAMETERS
 
 ### -Connection
-DataverseConnection instance obtained from Get-DataverseConnection cmdlet.
+DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
 If not provided, uses the default connection set via Get-DataverseConnection -SetAsDefault.
 
 ```yaml
@@ -155,5 +155,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### Microsoft.Xrm.Sdk.Metadata.EntityKeyMetadata
 ## NOTES
+
+The returned `EntityKeyMetadata` uses this module's isolated SDK assembly. Use `ConvertFrom-DataverseSdkObject` with the caller's `[Type]` before passing it to code using another SDK assembly.
 
 ## RELATED LINKS

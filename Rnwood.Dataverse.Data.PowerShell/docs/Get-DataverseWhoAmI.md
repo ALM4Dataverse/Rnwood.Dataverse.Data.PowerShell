@@ -18,6 +18,8 @@ Get-DataverseWhoAmI [-Connection <ServiceClient>] [-ProgressAction <ActionPrefer
 
 ## DESCRIPTION
 
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+
 This cmdlet executes the Dataverse WhoAmI message and returns information about the authenticated user and organization.
 
 The response includes:
