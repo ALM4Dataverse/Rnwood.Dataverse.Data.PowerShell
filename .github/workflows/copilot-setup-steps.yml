@@ -13,7 +13,7 @@ jobs:
       - name: Install PowerShell 7.6 LTS
         uses: PSModule/install-powershell@159c2929fac34e3c7fc55d75e8997fb27fc7f75a # v1
         with:
-          Version: "7.6.0"
+          Version: "7.6"
 
       - name: Verify PowerShell
         shell: pwsh
