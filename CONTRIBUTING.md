@@ -187,7 +187,7 @@ pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion; Get-Command pwsh'
 ```
 
 The repository's [Copilot setup workflow](.github/workflows/copilot-setup-steps.yml)
-installs and verifies the CI-tested PowerShell 7.4.14 runtime automatically for
+installs and verifies the CI-tested PowerShell 7.6 LTS runtime automatically for
 Copilot coding sessions.
 
 ### Build
