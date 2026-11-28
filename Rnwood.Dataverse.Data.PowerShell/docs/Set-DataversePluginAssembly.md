@@ -30,7 +30,7 @@ Set-DataversePluginAssembly [-Id <Guid>] -Name <String> -FilePath <String>
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Set-DataversePluginAssembly cmdlet creates a new plugin assembly or updates an existing one in a Dataverse environment. You can provide the assembly content as a byte array or read from a file path.
 
 ## EXAMPLES

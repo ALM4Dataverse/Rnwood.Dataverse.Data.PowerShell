@@ -105,7 +105,7 @@ Finds and deletes all test global option sets (starting with "new_test").
 ## PARAMETERS
 
 ### -Connection
-DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 
 If not provided, uses the default connection set via `Get-DataverseConnection -SetAsDefault`.
 

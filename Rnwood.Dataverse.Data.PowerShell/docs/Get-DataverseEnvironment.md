@@ -28,7 +28,7 @@ Get-DataverseEnvironment [-Connection <ServiceClient>] [-FriendlyName <String>] 
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The `Get-DataverseEnvironment` cmdlet discovers and lists Microsoft Dataverse environments that the authenticated user has access to. This cmdlet uses the Global Discovery Service to enumerate available environments across all regions.
 
 The cmdlet supports filtering by friendly name (with wildcards), geographic region, and organization type to help you quickly find specific environments.

@@ -26,7 +26,7 @@ Remove-DataverseFormLibrary -FormId <Guid> -LibraryUniqueId <Guid> [-Connection 
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Remove-DataverseFormLibrary cmdlet removes a JavaScript library reference from a Dataverse form. The library can be identified by its name or unique ID. After removal, the entity is published unless is specified. Note that this only removes the library reference from the form; it does not delete the web resource itself.
 
 ## EXAMPLES

@@ -1,9 +1,5 @@
 # Dataverse SDK assembly isolation
 
-## SYNOPSIS
-Explains Dataverse SDK assembly isolation and how to construct or convert SDK objects for use with this module.
-
-## DESCRIPTION
 The module loads the Microsoft Dataverse/XRM SDK assemblies in a private load context. This prevents a different SDK version loaded by the host or another module from changing the type identity used by these cmdlets.
 
 As a result, an object that has the same full type name from another SDK assembly is not the same .NET type. Do not use `New-Object Microsoft.Xrm.Sdk.Entity`, SDK type literals, or SDK objects returned by another module directly with a cmdlet parameter documented as a raw SDK type.

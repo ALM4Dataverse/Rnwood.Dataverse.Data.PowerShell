@@ -20,7 +20,7 @@ Set-DataverseCanvasApp [[-Id] <Guid>] [[-Name] <String>] [-DisplayName <String>]
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 Creates or updates a Canvas app in a Dataverse environment (upsert operation). Automatically determines whether to create or update based on ID or Name. Upload a .msapp file that has been modified locally using the MsApp cmdlets. Uses the default connection if -Connection is not specified.
 
 ## EXAMPLES

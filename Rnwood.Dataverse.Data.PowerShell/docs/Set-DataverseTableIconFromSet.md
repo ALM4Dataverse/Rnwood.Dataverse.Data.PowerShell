@@ -28,7 +28,7 @@ Set-DataverseTableIconFromSet [-EntityName] <String> -IconContent <String> [-Pub
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The `Set-DataverseTableIconFromSet` cmdlet simplifies the process of setting a table's vector icon by:
 1. Downloading an SVG icon from an online icon set (e.g., Iconoir)
 2. Creating or updating a web resource with the icon content

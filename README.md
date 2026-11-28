@@ -87,7 +87,7 @@ For more advanced scenarios including metadata and customisations, see the [docu
 
 ### Core Concepts
 - [Connection Management](docs/core-concepts/connections.md) - Getting connected, default connections, named connections
-- [Dataverse SDK assembly isolation](Rnwood.Dataverse.Data.PowerShell/docs/Dataverse-SDK-Assembly-Isolation.md) - Constructing and converting raw SDK objects across assembly versions
+- [Dataverse SDK assembly isolation](docs/core-concepts/dataverse-sdk-assembly-isolation.md) - Constructing and converting raw SDK objects across assembly versions
 - [Querying Records](docs/core-concepts/querying.md) - Filtering, paging, sorting, linking, SQL queries
 - [Creating and Updating Records](docs/core-concepts/creating-updating.md) - Create, update, upsert operations
 - [Deleting Records](docs/core-concepts/deleting.md) - Delete operations and SQL alternatives

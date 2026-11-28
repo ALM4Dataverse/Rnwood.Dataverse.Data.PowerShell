@@ -25,7 +25,7 @@ Set-DataverseRecord -InputObject <PSObject> -TableName <String> [-BatchSize <UIn
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 
 By default, this command will check for existing record matching the input object's primary key(s) and will update if there is a match and there are changes, or create if not. 
 

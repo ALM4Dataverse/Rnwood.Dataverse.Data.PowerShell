@@ -32,7 +32,7 @@ Get-DataversePluginAssembly -Name <String> [-Connection <ServiceClient>] [-Progr
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Get-DataversePluginAssembly cmdlet retrieves plugin assembly records from a Dataverse environment. You can retrieve assemblies by ID, name, or get all assemblies.
 
 ## EXAMPLES

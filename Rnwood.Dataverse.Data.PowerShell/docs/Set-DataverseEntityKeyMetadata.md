@@ -20,7 +20,7 @@ Set-DataverseEntityKeyMetadata [-EntityName] <String> [-SchemaName] <String> [-D
 
 ## DESCRIPTION
 
-SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Set-DataverseEntityKeyMetadata cmdlet creates a new alternate key on an entity in Dataverse.
 Alternate keys provide a way to uniquely identify records using combinations of attributes other than the primary key.
 

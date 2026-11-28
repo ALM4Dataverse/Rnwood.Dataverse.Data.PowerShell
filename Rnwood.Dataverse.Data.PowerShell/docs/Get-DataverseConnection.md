@@ -129,7 +129,7 @@ All commands that need a connection to Dataverse expect you to provide the conne
 So you can store the output of this command in a variable and pass it to each command that needs it.
 See the examples for this pattern below.
 
-The returned `ServiceClient` is created from the module's isolated Dataverse SDK assembly. Do not pass a `ServiceClient` created by another SDK version directly to module cmdlets; use `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](Dataverse-SDK-Assembly-Isolation.md).
+The returned `ServiceClient` is created from the module's isolated Dataverse SDK assembly. Do not pass a `ServiceClient` created by another SDK version directly to module cmdlets; use `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 
 Multiple authentication methods are supported:
 - Interactive authentication (browser-based)
