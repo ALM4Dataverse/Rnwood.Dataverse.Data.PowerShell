@@ -117,14 +117,9 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                 return result;
             }
 
-            if (typeof(IDictionary).IsAssignableFrom(targetType) && value is IDictionary dictionary)
+            if (IsDictionaryType(targetType) && TryGetDictionaryEntries(value, out var dictionaryEntries))
             {
-                var result = (IDictionary)Activator.CreateInstance(targetType);
-                foreach (DictionaryEntry entry in dictionary)
-                {
-                    result.Add(entry.Key, entry.Value);
-                }
-                return result;
+                return CreateDictionary(targetType, dictionaryEntries);
             }
 
             if (targetType == typeof(ServiceClient))
@@ -149,10 +144,10 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                     entity.Id = (Guid)Convert(id, typeof(Guid));
                 }
 
-                var attributes = ReadProperty(value, "Attributes") as IDictionary;
-                if (attributes != null)
+                var attributes = ReadProperty(value, "Attributes");
+                if (TryGetDictionaryEntries(attributes, out var attributeEntries))
                 {
-                    foreach (DictionaryEntry entry in attributes)
+                    foreach (var entry in attributeEntries)
                     {
                         entity.Attributes[(string)entry.Key] = ConvertAttributeValue(entry.Value);
                     }
@@ -164,10 +159,10 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
             {
                 var requestName = ReadProperty(value, "RequestName") as string;
                 var request = new OrganizationRequest(requestName);
-                var parameters = ReadProperty(value, "Parameters") as IDictionary;
-                if (parameters != null)
+                var parameters = ReadProperty(value, "Parameters");
+                if (TryGetDictionaryEntries(parameters, out var parameterEntries))
                 {
-                    foreach (DictionaryEntry entry in parameters)
+                    foreach (var entry in parameterEntries)
                     {
                         request.Parameters[(string)entry.Key] = ConvertAttributeValue(entry.Value);
                     }
@@ -264,8 +259,8 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                 {
                     var sourceValue = sourceProperty.GetValue(source);
                     if (!targetProperty.CanWrite &&
-                        !(targetProperty.GetValue(target) is IDictionary &&
-                          sourceValue is IDictionary))
+                        !(TryGetDictionaryEntries(targetProperty.GetValue(target), out _) &&
+                          TryGetDictionaryEntries(sourceValue, out _)))
                     {
                         continue;
                     }
@@ -295,11 +290,12 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
             if (!property.CanWrite)
             {
                 var existingValue = property.GetValue(target);
-                if (existingValue is IDictionary destination && value is IDictionary source)
+                if (TryGetDictionaryEntries(existingValue, out _) &&
+                    TryGetDictionaryEntries(value, out var entries))
                 {
-                    foreach (DictionaryEntry entry in source)
+                    foreach (var entry in entries)
                     {
-                        destination[entry.Key] = ConvertAttributeValue(entry.Value, target.GetType().Assembly);
+                        SetDictionaryEntry(existingValue, entry.Key, entry.Value, target.GetType().Assembly);
                     }
                     return;
                 }
@@ -373,15 +369,18 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                 return null;
             }
 
+            if (value is System.Management.Automation.PSObject psObject)
+            {
+                value = psObject.BaseObject;
+            }
+
+            targetAssembly = targetAssembly ?? typeof(Entity).Assembly;
             var sourceType = value.GetType();
             var sourceName = sourceType.FullName;
-            if (targetAssembly != null)
+            var targetType = targetAssembly.GetType(sourceName, false, false);
+            if (targetType != null && targetType != sourceType)
             {
-                var targetType = targetAssembly.GetType(sourceName, false, false);
-                if (targetType != null && targetType != sourceType)
-                {
-                    return Convert(value, targetType);
-                }
+                return Convert(value, targetType);
             }
             if (sourceName == typeof(EntityReference).FullName)
             {
@@ -398,10 +397,10 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                 return new OptionSetValue((int)ReadProperty(value, "Value"));
             }
 
-            if (value is IDictionary dictionary)
+            if (TryGetDictionaryEntries(value, out var dictionaryEntries))
             {
                 var copy = new Dictionary<string, object>();
-                foreach (DictionaryEntry entry in dictionary)
+                foreach (var entry in dictionaryEntries)
                 {
                     copy[(string)entry.Key] = ConvertAttributeValue(entry.Value, targetAssembly);
                 }
@@ -414,6 +413,115 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
             }
 
             return value;
+        }
+
+        private static bool IsDictionaryType(Type type)
+        {
+            return typeof(IDictionary).IsAssignableFrom(type) || GetKeyValuePairType(type) != null;
+        }
+
+        private static Type GetKeyValuePairType(Type type)
+        {
+            var interfaces = type.IsInterface
+                ? type.GetInterfaces().Concat(new[] { type })
+                : type.GetInterfaces();
+            return interfaces
+                .Where(candidate => candidate.IsGenericType &&
+                    candidate.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                .Select(candidate => candidate.GetGenericArguments()[0])
+                .FirstOrDefault(itemType => itemType.IsGenericType &&
+                    itemType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
+        }
+
+        private static bool TryGetDictionaryEntries(object source, out List<KeyValuePair<object, object>> entries)
+        {
+            entries = null;
+            if (source == null)
+            {
+                return false;
+            }
+
+            if (source is IDictionary dictionary)
+            {
+                entries = new List<KeyValuePair<object, object>>();
+                foreach (DictionaryEntry entry in dictionary)
+                {
+                    entries.Add(new KeyValuePair<object, object>(entry.Key, entry.Value));
+                }
+                return true;
+            }
+
+            var pairType = GetKeyValuePairType(source.GetType());
+            if (pairType == null || source is not IEnumerable enumerable)
+            {
+                return false;
+            }
+
+            var keyProperty = pairType.GetProperty("Key");
+            var valueProperty = pairType.GetProperty("Value");
+            entries = new List<KeyValuePair<object, object>>();
+            foreach (var item in enumerable)
+            {
+                entries.Add(new KeyValuePair<object, object>(
+                    keyProperty.GetValue(item),
+                    valueProperty.GetValue(item)));
+            }
+            return true;
+        }
+
+        private static object CreateDictionary(Type targetType, IEnumerable<KeyValuePair<object, object>> entries)
+        {
+            object result;
+            if (targetType.IsInterface || targetType.IsAbstract)
+            {
+                var pairType = GetKeyValuePairType(targetType);
+                result = pairType == null
+                    ? new Hashtable()
+                    : Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(pairType.GetGenericArguments()));
+            }
+            else
+            {
+                result = Activator.CreateInstance(targetType);
+            }
+
+            foreach (var entry in entries)
+            {
+                SetDictionaryEntry(result, entry.Key, entry.Value, result.GetType().Assembly);
+            }
+            return result;
+        }
+
+        private static void SetDictionaryEntry(object target, object key, object value, Assembly targetAssembly)
+        {
+            var targetType = target.GetType();
+            var indexer = targetType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .FirstOrDefault(property => property.Name == "Item" &&
+                    property.CanWrite && property.GetIndexParameters().Length == 1);
+            if (indexer != null)
+            {
+                var keyType = indexer.GetIndexParameters()[0].ParameterType;
+                indexer.SetValue(
+                    target,
+                    ConvertAttributeValue(value, targetAssembly),
+                    new[] { Convert(key, keyType) });
+                return;
+            }
+
+            var addMethod = targetType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .FirstOrDefault(method => method.Name == "Add" && method.GetParameters().Length == 2);
+            if (addMethod != null)
+            {
+                var addParameters = addMethod.GetParameters();
+                addMethod.Invoke(target, new[]
+                {
+                    Convert(key, addParameters[0].ParameterType),
+                    Convert(value, addParameters[1].ParameterType)
+                });
+                return;
+            }
+
+            throw new InvalidOperationException(
+                $"The dictionary type '{targetType.FullName}' has no writable indexer or Add method.");
         }
 
         private static object ConvertConnection(object source)

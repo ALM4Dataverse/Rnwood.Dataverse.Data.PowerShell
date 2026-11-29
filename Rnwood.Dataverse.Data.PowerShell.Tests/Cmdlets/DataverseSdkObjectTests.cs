@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
-using System.Linq;
+#if NET8_0_OR_GREATER
+using System.Reflection;
 using System.Runtime.Loader;
+#endif
 using Microsoft.Xrm.Sdk;
 using Rnwood.Dataverse.Data.PowerShell.Commands;
 using Xunit;
@@ -29,10 +31,11 @@ public class DataverseSdkObjectTests
     }
 
     [Fact]
-    public void ConvertObject_DeeplyCopiesRequestAndSdkValues()
+    public void ConvertObject_ReturnsModuleOwnedObjectUnchanged()
     {
         var source = new OrganizationRequest("new_Test")
         {
+            RequestId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
             Parameters =
             {
                 ["Target"] = new EntityReference("account", Guid.Parse("22222222-2222-2222-2222-222222222222")),
@@ -44,29 +47,33 @@ public class DataverseSdkObjectTests
             source,
             typeof(OrganizationRequest));
 
-        Assert.NotSame(source, converted);
+        // Objects already from the isolated SDK must not be cloned, otherwise optional data
+        // such as RequestId and nested SDK property values would be lost.
+        Assert.Same(source, converted);
         Assert.Equal("new_Test", converted.RequestName);
         Assert.IsType<EntityReference>(converted["Target"]);
         Assert.IsType<OptionSetValue>(converted["Value"]);
         Assert.Equal(7, ((OptionSetValue)converted["Value"]).Value);
     }
 
+#if NET8_0_OR_GREATER
     [Fact]
     public void ConvertToObject_DeeplyConvertsTypesFromAnotherLoadContext()
     {
         var externalLoadContext = new AssemblyLoadContext("external-sdk-input", isCollectible: true);
         var externalSdkAssembly = externalLoadContext.LoadFromAssemblyPath(typeof(OrganizationRequest).Assembly.Location);
-        var externalRequestType = externalSdkAssembly.GetType(typeof(OrganizationRequest).FullName, throwOnError: true);
-        var externalEntityReferenceType = externalSdkAssembly.GetType(typeof(EntityReference).FullName, throwOnError: true);
-        var externalOptionSetValueType = externalSdkAssembly.GetType(typeof(OptionSetValue).FullName, throwOnError: true);
+        var externalRequestType = GetRequiredType(externalSdkAssembly, typeof(OrganizationRequest));
+        var externalEntityReferenceType = GetRequiredType(externalSdkAssembly, typeof(EntityReference));
+        var externalOptionSetValueType = GetRequiredType(externalSdkAssembly, typeof(OptionSetValue));
         var externalRequest = Activator.CreateInstance(externalRequestType, "new_Test");
-        var externalParameters = (System.Collections.IDictionary)externalRequestType
-            .GetProperty("Parameters").GetValue(externalRequest);
-        externalParameters["Target"] = Activator.CreateInstance(
-            externalEntityReferenceType,
-            "account",
-            Guid.Parse("44444444-4444-4444-4444-444444444444"));
-        externalParameters["Value"] = Activator.CreateInstance(externalOptionSetValueType, 11);
+        SetParameter(
+            externalRequest,
+            "Target",
+            Activator.CreateInstance(
+                externalEntityReferenceType,
+                "account",
+                Guid.Parse("44444444-4444-4444-4444-444444444444")));
+        SetParameter(externalRequest, "Value", Activator.CreateInstance(externalOptionSetValueType, 11));
 
         var converted = (OrganizationRequest)DataverseSdkObjectConverter.Convert(
             externalRequest,
@@ -78,6 +85,41 @@ public class DataverseSdkObjectTests
         Assert.Equal(11, ((OptionSetValue)converted["Value"]).Value);
         externalLoadContext.Unload();
     }
+
+    [Fact]
+    public void ConvertToObject_DeeplyConvertsEntityAttributesFromAnotherLoadContext()
+    {
+        var externalLoadContext = new AssemblyLoadContext("external-entity-input", isCollectible: true);
+        var externalSdkAssembly = externalLoadContext.LoadFromAssemblyPath(typeof(Entity).Assembly.Location);
+        var externalEntityType = GetRequiredType(externalSdkAssembly, typeof(Entity));
+        var externalEntityReferenceType = GetRequiredType(externalSdkAssembly, typeof(EntityReference));
+        var externalOptionSetValueType = GetRequiredType(externalSdkAssembly, typeof(OptionSetValue));
+        var externalEntity = Activator.CreateInstance(externalEntityType, "account");
+        var externalAttributes = externalEntityType.GetProperty("Attributes")!.GetValue(externalEntity)!;
+        var externalIndexer = externalAttributes.GetType().GetProperty("Item")!;
+        externalIndexer.SetValue(externalAttributes, "Contoso", new object[] { "name" });
+        externalIndexer.SetValue(
+            externalAttributes,
+            Activator.CreateInstance(
+                externalEntityReferenceType,
+                "contact",
+                Guid.Parse("55555555-5555-5555-5555-555555555555")),
+            new object[] { "primarycontactid" });
+        externalIndexer.SetValue(
+            externalAttributes,
+            Activator.CreateInstance(externalOptionSetValueType, 5),
+            new object[] { "statecode" });
+
+        var converted = (Entity)DataverseSdkObjectConverter.Convert(externalEntity, typeof(Entity));
+
+        Assert.Equal(typeof(Entity).Assembly, converted.GetType().Assembly);
+        Assert.Equal("account", converted.LogicalName);
+        Assert.Equal("Contoso", converted.Attributes["name"]);
+        Assert.IsType<EntityReference>(converted.Attributes["primarycontactid"]);
+        Assert.Equal(5, ((OptionSetValue)converted.Attributes["statecode"]).Value);
+        externalLoadContext.Unload();
+    }
+#endif
 
     [Fact]
     public void NewObject_PopulatesReadOnlySdkCollections()
@@ -115,6 +157,7 @@ public class DataverseSdkObjectTests
         Assert.Equal("Microsoft.Crm.Sdk.Messages.WhoAmIRequest", type.FullName);
     }
 
+#if NET8_0_OR_GREATER
     [Fact]
     public void ConvertFromObject_DeeplyCreatesCallerAssemblyTypes()
     {
@@ -129,29 +172,50 @@ public class DataverseSdkObjectTests
 
         var externalLoadContext = new AssemblyLoadContext("external-sdk", isCollectible: true);
         var externalSdkAssembly = externalLoadContext.LoadFromAssemblyPath(typeof(OrganizationRequest).Assembly.Location);
-        var externalRequestType = externalSdkAssembly.GetType(typeof(OrganizationRequest).FullName, throwOnError: true);
-        var externalEntityReferenceType = externalSdkAssembly.GetType(typeof(EntityReference).FullName, throwOnError: true);
-        var externalOptionSetValueType = externalSdkAssembly.GetType(typeof(OptionSetValue).FullName, throwOnError: true);
+        var externalRequestType = GetRequiredType(externalSdkAssembly, typeof(OrganizationRequest));
+        var externalEntityReferenceType = GetRequiredType(externalSdkAssembly, typeof(EntityReference));
+        var externalOptionSetValueType = GetRequiredType(externalSdkAssembly, typeof(OptionSetValue));
 
         var converted = DataverseSdkObjectConverter.Convert(source, externalRequestType);
 
         Assert.NotSame(source, converted);
         Assert.Equal(externalSdkAssembly, converted.GetType().Assembly);
-        var target = (System.Collections.IDictionary)converted.GetType().GetProperty("Parameters").GetValue(converted);
-        Assert.Equal(externalEntityReferenceType, target["Target"].GetType());
-        Assert.Equal(externalOptionSetValueType, target["Value"].GetType());
-        Assert.Equal(9, externalOptionSetValueType.GetProperty("Value").GetValue(target["Value"]));
+        var target = GetParameter(converted, "Target");
+        Assert.Equal(externalEntityReferenceType, target.GetType());
+        var value = GetParameter(converted, "Value");
+        Assert.Equal(externalOptionSetValueType, value.GetType());
+        Assert.Equal(9, externalOptionSetValueType.GetProperty("Value")!.GetValue(value));
         externalLoadContext.Unload();
     }
+#endif
 
     [Fact]
     public void ConvertToObject_RejectsUnsupportedExternalConnection()
     {
-        var source = new { ConnectedOrgUriActual = (Uri)null, CurrentAccessToken = (string)null };
+        var source = new { ConnectedOrgUriActual = (Uri?)null, CurrentAccessToken = (string?)null };
 
         var exception = Assert.Throws<InvalidOperationException>(() =>
             DataverseSdkObjectConverter.Convert(source, typeof(Microsoft.PowerPlatform.Dataverse.Client.ServiceClient)));
 
         Assert.Contains("does not expose ConnectedOrgUriActual and CurrentAccessToken", exception.Message);
     }
+
+#if NET8_0_OR_GREATER
+    private static Type GetRequiredType(Assembly assembly, Type type)
+    {
+        return assembly.GetType(type.FullName!, throwOnError: true)!;
+    }
+
+    private static void SetParameter(object? request, string name, object? value)
+    {
+        var parameters = request!.GetType().GetProperty("Parameters")!.GetValue(request)!;
+        parameters.GetType().GetProperty("Item")!.SetValue(parameters, value, new[] { name });
+    }
+
+    private static object GetParameter(object? request, string name)
+    {
+        var parameters = request!.GetType().GetProperty("Parameters")!.GetValue(request)!;
+        return parameters.GetType().GetProperty("Item")!.GetValue(parameters, new[] { name })!;
+    }
+#endif
 }

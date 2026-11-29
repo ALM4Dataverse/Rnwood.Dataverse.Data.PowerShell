@@ -14,7 +14,7 @@ Invokes an arbitrary Dataverse request and returns the response.
 
 ### Request
 ```
-Invoke-DataverseRequest -Request <OrganizationRequest> [-BatchSize <UInt32>]
+Invoke-DataverseRequest -Request <Object> [-BatchSize <UInt32>]
  [-BypassBusinessLogicExecution <BusinessLogicTypes[]>] [-BypassBusinessLogicExecutionStepIds <Guid[]>]
  [-Retries <Int32>] [-InitialRetryDelay <Int32>] [-Connection <ServiceClient>]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
@@ -349,13 +349,13 @@ Accept wildcard characters: False
 ```
 
 ### -Request
-Request to execute using the `OrganizationRequest` class or subclass from the SDK.
+Request to execute using the `OrganizationRequest` class or subclass from the SDK. The module uses isolated SDK assemblies; use `New-DataverseSdkObject` or `ConvertTo-DataverseSdkObject` for SDK requests created outside this module.
 
 See
 https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.organizationrequest?view=dataverse-sdk-latest
 
 ```yaml
-Type: OrganizationRequest
+Type: Object
 Parameter Sets: Request
 Aliases:
 
@@ -403,7 +403,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### Microsoft.Xrm.Sdk.OrganizationRequest
+### System.Object
 ## OUTPUTS
 
 ### System.Object
