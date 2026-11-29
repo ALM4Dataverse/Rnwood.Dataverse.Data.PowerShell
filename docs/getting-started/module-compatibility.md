@@ -4,10 +4,21 @@
 
 The module supports:
 
-- **PowerShell 7.4 or later** (PowerShell Core) on Windows, Linux, and macOS. PowerShell 7.4 requires the .NET 8 runtime.
+- **PowerShell Core 7.4 through 7.7** on Windows, Linux, and macOS. PowerShell 7.4 requires the .NET 8 runtime.
 - **Windows PowerShell 5.1** (PowerShell Desktop) on Windows.
 
-The CI matrix currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.0, and 7.7.0. PowerShell 7.4 is tested on Windows and Linux; PowerShell 7.5, 7.6, and 7.7 are tested on Windows and Linux; PowerShell 5.1 is tested on Windows. These are tested versions, not a guarantee that every later version of every dependency is compatible.
+PowerShell Core versions below 7.4 and above 7.7 are not supported. PowerShell 7.2 is retired by Microsoft and is no longer a supported Azure Automation runtime.
+
+The supported versions have different purposes:
+
+- **7.4** is retained for compatibility with Azure Functions Linux Consumption, where Microsoft documents 7.4 as the last supported PowerShell version.
+- **7.6** is the preferred current Azure target: Microsoft documents it as an Azure Automation runtime and supports it on Azure Functions hosting plans other than Linux Consumption.
+- **7.5** is retained for self-hosted users and compatibility testing between the .NET 9 runtime and the module.
+- **7.7** is retained as forward-compatibility coverage for newer self-hosted PowerShell environments; it is not an Azure managed-runtime target.
+
+See Microsoft's [PowerShell support lifecycle](https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle), [Azure Functions supported languages](https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages), and [Azure Automation runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types) for the platform support policies.
+
+The CI matrix currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.10, and 7.7.0. PowerShell 7.4 is tested on Windows and Linux; PowerShell 7.5, 7.6, and 7.7 are tested on Windows and Linux; PowerShell 5.1 is tested on Windows. These are tested versions, not a guarantee that every later version of every dependency is compatible.
 
 The module includes runtime-specific .NET assets where available. On PowerShell Core, it selects assets matching the runtime major version and falls back to the .NET 8 assets when no matching folder is packaged. Windows PowerShell uses the .NET Framework assets.
 

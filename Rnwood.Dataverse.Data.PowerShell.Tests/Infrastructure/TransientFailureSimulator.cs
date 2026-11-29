@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.ServiceModel;
+using System.Threading;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 
@@ -26,17 +27,25 @@ namespace Rnwood.Dataverse.Data.PowerShell.Tests.Infrastructure
 
         public OrganizationResponse? Intercept(OrganizationRequest request)
         {
-            if (_remainingFailures <= 0)
-            {
-                return null;
-            }
-
             if (!_shouldFail(request))
             {
                 return null;
             }
 
-            _remainingFailures--;
+            while (true)
+            {
+                var remainingFailures = Volatile.Read(ref _remainingFailures);
+                if (remainingFailures <= 0 ||
+                    Interlocked.CompareExchange(
+                        ref _remainingFailures,
+                        remainingFailures - 1,
+                        remainingFailures) != remainingFailures)
+                {
+                    return null;
+                }
+
+                break;
+            }
 
             var fault = new OrganizationServiceFault
             {

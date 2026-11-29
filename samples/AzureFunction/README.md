@@ -5,7 +5,7 @@ This sample demonstrates how to use the `Rnwood.Dataverse.Data.PowerShell` modul
 ## Prerequisites
 
 - [Azure Functions Core Tools v4](https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local)
-- [PowerShell 7.4+](https://aka.ms/powershell-release?tag=stable)
+- [PowerShell 7.4](https://aka.ms/powershell-release?tag=stable) for Linux Consumption, or [PowerShell 7.6](https://aka.ms/powershell-release?tag=stable) for other supported hosting plans
 - .NET 8.0 SDK
 - Azure CLI (optional, for deployment)
 
