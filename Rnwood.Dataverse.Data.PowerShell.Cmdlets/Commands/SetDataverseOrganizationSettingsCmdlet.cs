@@ -1,4 +1,5 @@
 using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using System;
 using System.Collections;
@@ -12,6 +13,8 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
     /// <summary>
     /// Updates organization settings in the single organization record in a Dataverse environment.
     /// Automatically discovers the organization record and updates specified columns from the InputObject.
+    /// Column values are converted using the organization metadata, so strings such as
+    /// environment-variable values work for Boolean and numeric columns.
     /// Can also update individual settings within the OrgDbOrgSettings XML column using the -OrgDbOrgSettings switch.
     /// </summary>
     [Cmdlet(VerbsCommon.Set, "DataverseOrganizationSettings", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
@@ -21,11 +24,12 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         /// <summary>
         /// Object containing values to update.
         /// When -OrgDbOrgSettings is specified: Property names are OrgDbOrgSettings setting names.
-        /// When -OrgDbOrgSettings is NOT specified: Property names must match organization table column names.
+        /// When -OrgDbOrgSettings is NOT specified: Property names must match organization table
+        /// column logical or schema names. Values are converted to the column metadata type.
         /// Accepts either PSObject or Hashtable.
         /// </summary>
         [Parameter(Mandatory = true, ValueFromPipeline = true, 
-            HelpMessage = "Object containing values to update. When -OrgDbOrgSettings is specified, property names are setting names. Otherwise, property names must match organization table column names. Accepts PSObject or Hashtable.")]
+            HelpMessage = "Object containing values to update. When -OrgDbOrgSettings is specified, property names are setting names. Otherwise, property names are organization table column logical or schema names and values are converted to the column type. Accepts PSObject or Hashtable.")]
         public object InputObject { get; set; }
 
         /// <summary>
@@ -87,7 +91,9 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
             else
             {
                 // Update regular organization table columns
-                UpdateOrganizationColumns(orgEntity, updateEntity, inputPSObject);
+                EntityMetadataFactory entityMetadataFactory = new EntityMetadataFactory(Connection);
+                DataverseEntityConverter converter = new DataverseEntityConverter(Connection, entityMetadataFactory);
+                UpdateOrganizationColumns(orgEntity, updateEntity, inputPSObject, entityMetadataFactory, converter);
             }
 
             // Check if there are any updates to make
@@ -162,8 +168,10 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
             return new PSObject(input);
         }
 
-        private void UpdateOrganizationColumns(Entity existingEntity, Entity updateEntity, PSObject inputObject)
+        private void UpdateOrganizationColumns(Entity existingEntity, Entity updateEntity, PSObject inputObject, EntityMetadataFactory entityMetadataFactory, DataverseEntityConverter converter)
         {
+            EntityMetadata entityMetadata = entityMetadataFactory.GetLimitedMetadata("organization");
+
             // Process properties from inputObject for regular organization columns
             foreach (PSPropertyInfo property in inputObject.Properties)
             {
@@ -175,19 +183,52 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
 
                 string columnName = property.Name;
                 object newValue = property.Value;
+                AttributeMetadata attributeMetadata = entityMetadata.Attributes.FirstOrDefault(a =>
+                    string.Equals(a.LogicalName, columnName, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a.SchemaName, columnName, StringComparison.OrdinalIgnoreCase));
+
+                if (attributeMetadata == null)
+                {
+                    WriteError(new ErrorRecord(
+                        new ArgumentException($"Table organization does not contain a column with the name {columnName}"),
+                        "UnknownOrganizationColumn",
+                        ErrorCategory.InvalidArgument,
+                        columnName));
+                    continue;
+                }
+
+                object convertedValue;
+                try
+                {
+                    convertedValue = converter.ConvertToDataverseValue(
+                        entityMetadata,
+                        attributeMetadata.LogicalName,
+                        attributeMetadata,
+                        newValue,
+                        new ConvertToDataverseEntityColumnOptions());
+                }
+                catch (Exception ex)
+                {
+                    WriteError(new ErrorRecord(
+                        new InvalidOperationException($"Error converting organization column '{attributeMetadata.LogicalName}': {ex.Message}", ex),
+                        "OrganizationColumnConversionFailed",
+                        ErrorCategory.InvalidData,
+                        columnName));
+                    continue;
+                }
 
                 // Get existing value
-                object existingValue = existingEntity.Contains(columnName) ? existingEntity[columnName] : null;
+                object existingValue = existingEntity.Contains(attributeMetadata.LogicalName) ? existingEntity[attributeMetadata.LogicalName] : null;
 
                 // Compare values - only update if changed
-                if (!ValuesAreEqual(existingValue, newValue))
+                if (!ValuesAreEqual(existingValue, convertedValue))
                 {
-                    WriteVerbose($"Column '{columnName}': Changing from '{FormatValue(existingValue)}' to '{FormatValue(newValue)}'");
-                    updateEntity[columnName] = newValue;
+                    WriteVerbose($"Column '{attributeMetadata.LogicalName}': Changing from '{FormatValue(existingValue)}' to '{FormatValue(convertedValue)}'");
+                    updateEntity[attributeMetadata.LogicalName] = convertedValue;
                 }
                 else
                 {
-                    WriteVerbose($"Column '{columnName}': No change (value is '{FormatValue(existingValue)}')");
+                    WriteVerbose($"Column '{attributeMetadata.LogicalName}': No change (value is '{FormatValue(existingValue)}')");
                 }
             }
         }

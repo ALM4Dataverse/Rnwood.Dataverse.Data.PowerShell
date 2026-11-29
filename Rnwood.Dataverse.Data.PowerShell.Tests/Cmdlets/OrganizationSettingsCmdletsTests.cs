@@ -113,6 +113,55 @@ public class OrganizationSettingsCmdletsTests : TestBase
     }
 
     [Fact]
+    public void SetDataverseOrganizationSettings_ConvertsStringValuesUsingMetadata()
+    {
+        using var ps = CreatePowerShellWithOrganizationSettingsCmdlets();
+        var mockConnection = CreateMockConnectionWithCustomMetadata(null, BuildOrganizationMetadata());
+
+        var organization = GetExistingOrganization();
+        organization["maximumtrackingnumber"] = 41;
+        organization["isemailmonitoringallowed"] = false;
+        Service!.Update(organization);
+
+        // Placeholder expansion produces strings; the cmdlet converts them to the
+        // metadata type and accepts a schema name with different casing.
+        ps.AddCommand("Set-DataverseOrganizationSettings")
+          .AddParameter("Connection", mockConnection)
+          .AddParameter("InputObject", new System.Collections.Hashtable
+          {
+              ["maximumtrackingnumber"] = "42",
+              ["IsEmailMonitoringAllowed"] = "true",
+          })
+          .AddParameter("Confirm", false);
+        ps.Invoke();
+
+        ps.HadErrors.Should().BeFalse(string.Join(", ", ps.Streams.Error));
+
+        var updated = Service!.Retrieve("organization", organization.Id, new ColumnSet(true));
+        updated.GetAttributeValue<int>("maximumtrackingnumber").Should().Be(42);
+        updated.GetAttributeValue<bool>("isemailmonitoringallowed").Should().BeTrue();
+    }
+
+    [Fact]
+    public void SetDataverseOrganizationSettings_ReportsUnknownOrganizationColumn()
+    {
+        using var ps = CreatePowerShellWithOrganizationSettingsCmdlets();
+        var mockConnection = CreateMockConnectionWithCustomMetadata(null, BuildOrganizationMetadata());
+
+        ps.AddCommand("Set-DataverseOrganizationSettings")
+          .AddParameter("Connection", mockConnection)
+          .AddParameter("InputObject", new System.Collections.Hashtable
+          {
+              ["notacolumn"] = "value",
+          })
+          .AddParameter("Confirm", false);
+        ps.Invoke();
+
+        ps.HadErrors.Should().BeTrue();
+        ps.Streams.Error.Should().Contain(error => error.FullyQualifiedErrorId.Contains("UnknownOrganizationColumn"));
+    }
+
+    [Fact]
     public void SetDataverseOrganizationSettings_OrgDbOrgSettings_UpdatesAndRemovesSettings()
     {
         using var ps = CreatePowerShellWithOrganizationSettingsCmdlets();
@@ -156,6 +205,7 @@ public class OrganizationSettingsCmdletsTests : TestBase
                 BuildGuidAttribute("organizationid", "OrganizationId"),
                 BuildStringAttribute("name", "Name"),
                 BuildIntegerAttribute("maximumtrackingnumber", "MaximumTrackingNumber"),
+                BuildBooleanAttribute("isemailmonitoringallowed", "IsEmailMonitoringAllowed"),
                 BuildStringAttribute("orgdborgsettings", "OrgDbOrgSettings"))
         };
     }
@@ -212,6 +262,15 @@ public class OrganizationSettingsCmdletsTests : TestBase
         SetMetadataProperty(attribute, nameof(AttributeMetadata.LogicalName), logicalName);
         SetMetadataProperty(attribute, nameof(AttributeMetadata.SchemaName), schemaName);
         SetMetadataProperty(attribute, nameof(AttributeMetadata.AttributeType), AttributeTypeCode.Integer);
+        return attribute;
+    }
+
+    private static BooleanAttributeMetadata BuildBooleanAttribute(string logicalName, string schemaName)
+    {
+        var attribute = new BooleanAttributeMetadata();
+        SetMetadataProperty(attribute, nameof(AttributeMetadata.LogicalName), logicalName);
+        SetMetadataProperty(attribute, nameof(AttributeMetadata.SchemaName), schemaName);
+        SetMetadataProperty(attribute, nameof(AttributeMetadata.AttributeType), AttributeTypeCode.Boolean);
         return attribute;
     }
 

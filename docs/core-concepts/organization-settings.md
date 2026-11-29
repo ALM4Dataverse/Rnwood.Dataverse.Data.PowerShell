@@ -38,9 +38,9 @@ Retrieve only the parsed OrgDbOrgSettings as typed properties:
 $settings = Get-DataverseOrganizationSettings -Connection $conn -OrgDbOrgSettings
 
 # Access parsed settings with typed values
-$settings.MaxUploadFileSize              # Integer
-$settings.EnableBingMapsIntegration      # Boolean
-$settings.AllowSaveAsDraftAppointment    # Boolean
+$settings.AllowSaveAsDraftAppointment             # Boolean
+$settings.IsLockdownOfUnmanagedCustomizationEnabled # Boolean
+$settings.MaxChildBatchSize                       # Integer when present
 ```
 
 The XML settings are automatically parsed and typed as boolean, integer, or string values for easy use.
@@ -87,17 +87,15 @@ Update settings in the OrgDbOrgSettings XML:
 ```powershell
 # Update OrgDbOrgSettings XML settings
 Set-DataverseOrganizationSettings -Connection $conn -InputObject @{
-    MaxUploadFileSize = 10485760
-    EnableBingMapsIntegration = $true
     AllowSaveAsDraftAppointment = $false
+    IsLockdownOfUnmanagedCustomizationEnabled = $false
 } -OrgDbOrgSettings -Confirm:$false -Verbose
 ```
 
 **Verbose Output Example**:
 ```
-VERBOSE: Setting 'MaxUploadFileSize': Changing from '5242880' to '10485760'
-VERBOSE: Setting 'EnableBingMapsIntegration': No change (value is 'true')
 VERBOSE: Setting 'AllowSaveAsDraftAppointment': Changing from 'true' to 'false'
+VERBOSE: Setting 'IsLockdownOfUnmanagedCustomizationEnabled': No change (value is 'false')
 VERBOSE: Updated 1 attribute(s) in organization record
 ```
 
@@ -158,7 +156,7 @@ Preview changes without making them:
 ```powershell
 # See what would be changed without making changes
 Set-DataverseOrganizationSettings -Connection $conn -InputObject @{
-    MaxUploadFileSize = 10485760
+    AllowSaveAsDraftAppointment = $false
 } -OrgDbOrgSettings -WhatIf
 ```
 
@@ -186,22 +184,22 @@ Write-Host "Updated organization: $($result.name)"
 ### Adjust File Upload Limits
 
 ```powershell
-# Increase maximum upload file size to 10 MB
+# Increase maximum upload file size to 10 MB (organization table column)
 Set-DataverseOrganizationSettings -Connection $conn -InputObject @{
-    MaxUploadFileSize = 10485760
-} -OrgDbOrgSettings -Confirm:$false
+    maxuploadfilesize = 10485760
+} -Confirm:$false
 
 # Verify the change
-$settings = Get-DataverseOrganizationSettings -Connection $conn -OrgDbOrgSettings
-$settings.MaxUploadFileSize  # Should show 10485760
+$settings = Get-DataverseOrganizationSettings -Connection $conn
+$settings.maxuploadfilesize  # Should show 10485760
 ```
 
 ### Enable/Disable Features
 
 ```powershell
-# Enable Bing Maps integration
+# Enable the Dataverse MCP server
 Set-DataverseOrganizationSettings -Connection $conn -InputObject @{
-    EnableBingMapsIntegration = $true
+    IsMCPEnabled = $true
 } -OrgDbOrgSettings -Confirm:$false
 
 # Disable saving appointments as draft
@@ -247,11 +245,14 @@ OrgDbOrgSettings XML element names are case-sensitive:
 
 ```powershell
 # Correct
-MaxUploadFileSize = 10485760
+AllowSaveAsDraftAppointment = $false
 
 # May not work as expected
-maxuploadfilesize = 10485760
+allowsaveasdraftappointment = $false
 ```
+
+Organization table column names are resolved case-insensitively and can be
+logical names (`maxuploadfilesize`) or schema names (`MaxUploadFileSize`).
 
 ### Type Conversion
 
@@ -261,6 +262,12 @@ When getting OrgDbOrgSettings, values are automatically typed:
 - Everything else → String values
 
 When setting OrgDbOrgSettings, values are converted to strings in the XML.
+
+When setting organization table columns, the cmdlet converts each value to the
+column type using the organization metadata. String values such as environment
+variables therefore work for Boolean, Integer, Decimal, Double, Money and
+Picklist columns. An unknown column produces a clear error instead of a platform
+type error.
 
 ### Environment-Wide Impact
 

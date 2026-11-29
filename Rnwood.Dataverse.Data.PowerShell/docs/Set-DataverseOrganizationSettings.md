@@ -20,7 +20,7 @@ Set-DataverseOrganizationSettings -InputObject <Object> [-OrgDbOrgSettings] [-Pa
 ## DESCRIPTION
 The Set-DataverseOrganizationSettings cmdlet updates settings in the single organization record in a Dataverse environment. The record is automatically discovered.
 
-When -OrgDbOrgSettings is NOT specified: Updates organization table columns. Property names in InputObject must match column names.
+When -OrgDbOrgSettings is NOT specified: Updates organization table columns. Property names in InputObject can be column logical or schema names. Values are converted to the column type using the organization metadata, so strings such as environment-variable values work for Boolean and numeric columns. An unknown column produces a clear error.
 When -OrgDbOrgSettings IS specified: Updates OrgDbOrgSettings XML. Property names are setting names. Use $null to remove a setting.
 
 The cmdlet compares existing values with new values and only updates changed values. Verbose output shows what changed.
@@ -56,12 +56,12 @@ Updates the organization name using a Hashtable. Hashtables provide a more conci
 ```powershell
 PS C:\> Get-DataverseConnection -Url https://myorg.crm.dynamics.com -Interactive -SetAsDefault
 PS C:\> $settings = @{
-    MaxUploadFileSize = 10485760
-    EnableBingMapsIntegration = $true
+    AllowSaveAsDraftAppointment = $false
+    IsLockdownOfUnmanagedCustomizationEnabled = $false
 }
 PS C:\> Set-DataverseOrganizationSettings -InputObject $settings -OrgDbOrgSettings -Confirm:$false -Verbose
-VERBOSE: Setting 'MaxUploadFileSize': Changing from '5242880' to '10485760'
-VERBOSE: Setting 'EnableBingMapsIntegration': No change (value is 'true')
+VERBOSE: Setting 'AllowSaveAsDraftAppointment': Changing from 'true' to 'false'
+VERBOSE: Setting 'IsLockdownOfUnmanagedCustomizationEnabled': No change (value is 'false')
 VERBOSE: Updated 1 attribute(s) in organization record ...
 ```
 
@@ -94,12 +94,28 @@ Updates and returns the updated record.
 ### Example 5: Use WhatIf to preview changes
 ```powershell
 PS C:\> Get-DataverseConnection -Url https://myorg.crm.dynamics.com -Interactive -SetAsDefault
-PS C:\> $updates = [PSCustomObject]@{ MaxUploadFileSize = 10485760 }
+PS C:\> $updates = [PSCustomObject]@{ AllowSaveAsDraftAppointment = $false }
 PS C:\> Set-DataverseOrganizationSettings -InputObject $updates -OrgDbOrgSettings -WhatIf
 What if: Performing the operation "Update organization settings" on target "OrgDbOrgSettings in organization record ..."
 ```
 
 Previews what would be updated without making actual changes.
+
+### Example 6: Convert string values for typed organization columns
+```powershell
+PS C:\> $updates = @{
+    maxuploadfilesize = '10485760'
+    isemailmonitoringallowed = 'true'
+}
+PS C:\> Set-DataverseOrganizationSettings -InputObject $updates -Confirm:$false -Verbose
+VERBOSE: Column 'maxuploadfilesize': Changing from '5242880' to '10485760'
+VERBOSE: Column 'isemailmonitoringallowed': Changing from 'False' to 'True'
+VERBOSE: Updated 2 attribute(s) in organization record ...
+```
+
+String values are converted to the column metadata type, so values that come from
+environment variables or text configuration work for Integer, Boolean and other
+typed columns.
 
 ## PARAMETERS
 
@@ -122,7 +138,7 @@ Accept wildcard characters: False
 ### -InputObject
 Object containing values to update.
 
-When -OrgDbOrgSettings is NOT specified: Property names must match organization table column names.
+When -OrgDbOrgSettings is NOT specified: Property names can be organization table column logical or schema names. Values are converted to the column type using the organization metadata. An unknown column produces a clear error.
 When -OrgDbOrgSettings IS specified: Property names are OrgDbOrgSettings setting names. Use $null values to remove settings.
 
 Accepts either PSCustomObject or Hashtable. Hashtables provide a more concise syntax: `@{ name = "value" }` instead of `[PSCustomObject]@{ name = "value" }`.
