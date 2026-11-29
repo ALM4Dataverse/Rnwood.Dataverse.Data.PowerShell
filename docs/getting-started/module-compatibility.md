@@ -18,7 +18,7 @@ The supported versions have different purposes:
 
 See Microsoft's [PowerShell support lifecycle](https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle), [Azure Functions supported languages](https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages), and [Azure Automation runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types) for the platform support policies.
 
-The CI matrix currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.0, and 7.7.0. PowerShell 7.4 is tested on Windows and Linux; PowerShell 7.5, 7.6, and 7.7 are tested on Windows and Linux; PowerShell 5.1 is tested on Windows. These are tested versions, not a guarantee that every later version of every dependency is compatible.
+The CI matrix currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.10, and 7.7.0. PowerShell 7.4 is tested on Windows and Linux; PowerShell 7.5, 7.6, and 7.7 are tested on Windows and Linux; PowerShell 5.1 is tested on Windows. These are tested versions, not a guarantee that every later version of every dependency is compatible.
 
 The module includes runtime-specific .NET assets where available. On PowerShell Core, it selects assets matching the runtime major version and falls back to the .NET 8 assets when no matching folder is packaged. Windows PowerShell uses the .NET Framework assets.
 

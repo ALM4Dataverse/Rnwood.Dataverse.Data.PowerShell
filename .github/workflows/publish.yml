@@ -27,7 +27,7 @@ jobs:
             dotnet_tfm: "net8.0"
             test_set: e2e-minimal
           - os: windows-latest
-            powershell_version: "7.6.0"
+            powershell_version: "7.6.10"
             dotnet_tfm: "net10.0"
             test_set: e2e-full
           - os: windows-latest
@@ -35,11 +35,11 @@ jobs:
             dotnet_tfm: "net462"
             test_set: e2e-minimal
           - os: ubuntu-24.04
-            powershell_version: "7.6.0"
+            powershell_version: "7.6.10"
             dotnet_tfm: "net10.0"
             test_set: e2e-minimal
           - os: windows-latest
-            powershell_version: "7.6.0"
+            powershell_version: "7.6.10"
             dotnet_tfm: "net10.0"
             test_set: e2e-minimal
           - os: ubuntu-24.04

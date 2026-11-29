@@ -6,7 +6,7 @@ A PowerShell module for connecting to Microsoft Dataverse (used by Dynamics 365 
 
 This module works in PowerShell Desktop and PowerShell Core, supporting Windows, Linux, and macOS.
 
-PowerShell 7.4 or later is supported on Windows, Linux, and macOS; Windows PowerShell 5.1 is supported on Windows. PowerShell 7.2 and earlier PowerShell Core versions are not supported. CI currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.0, and 7.7.0 on the platforms listed in the [compatibility guide](docs/getting-started/module-compatibility.md). That guide also documents why these versions remain covered, tested companion-module versions, and troubleshooting steps for assembly-loading conflicts.
+PowerShell 7.4 or later is supported on Windows, Linux, and macOS; Windows PowerShell 5.1 is supported on Windows. PowerShell 7.2 and earlier PowerShell Core versions are not supported. CI currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.10, and 7.7.0 on the platforms listed in the [compatibility guide](docs/getting-started/module-compatibility.md). That guide also documents why these versions remain covered, tested companion-module versions, and troubleshooting steps for assembly-loading conflicts.
 
 ## Features
 
