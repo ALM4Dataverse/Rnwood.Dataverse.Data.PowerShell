@@ -4,10 +4,10 @@
 
 The module supports:
 
-- **PowerShell 7.4 or later** (PowerShell Core) on Windows, Linux, and macOS. PowerShell 7.4 requires the .NET 8 runtime.
+- **PowerShell Core 7.4 through 7.7** on Windows, Linux, and macOS. PowerShell 7.4 requires the .NET 8 runtime.
 - **Windows PowerShell 5.1** (PowerShell Desktop) on Windows.
 
-PowerShell 7.2 and earlier PowerShell Core versions are not supported. PowerShell 7.2 is retired by Microsoft and is no longer a supported Azure Automation runtime.
+PowerShell Core versions below 7.4 and above 7.7 are not supported. PowerShell 7.2 is retired by Microsoft and is no longer a supported Azure Automation runtime.
 
 The supported versions have different purposes:
 

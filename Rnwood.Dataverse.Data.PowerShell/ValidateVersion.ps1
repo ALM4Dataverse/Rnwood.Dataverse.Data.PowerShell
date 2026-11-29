@@ -1,7 +1,11 @@
 # Validate PowerShell version requirements based on edition
 if ($PSEdition -eq 'Core') {
-    $requiredVersion = [Version]'7.4.0'
-    if ($PSVersionTable.PSVersion -lt $requiredVersion) {
-        throw "PowerShell Core $requiredVersion or later is required for this module. Current version is $($PSVersionTable.PSVersion). Please upgrade PowerShell or use an earlier version of this module."
+    $minimumVersion = [Version]'7.4.0'
+    $maximumVersion = [Version]'7.7.0'
+    $currentVersion = $PSVersionTable.PSVersion
+    $currentMajorMinor = [Version]::new($currentVersion.Major, $currentVersion.Minor)
+
+    if ($currentMajorMinor -lt $minimumVersion -or $currentMajorMinor -gt $maximumVersion) {
+        throw "PowerShell Core versions 7.4 through 7.7 are supported for this module. Current version is $currentVersion. Please use a supported PowerShell version."
     }
 }
