@@ -146,7 +146,7 @@ Accept wildcard characters: False
 ### -Connection
 Connection to use for discovering environments. If not specified, the default connection is used.
 
-The connection must have been created using an authentication method that supports token providers (Interactive, DeviceCode, ClientSecret, ClientCertificate, DefaultAzureCredential, ManagedIdentity, or AccessToken). Connections created with ConnectionString are not supported.
+The connection must have been created using an authentication method that supports token providers (Interactive, Web Account Manager (WAM), DeviceCode, ClientSecret, ClientCertificate, DefaultAzureCredential, ManagedIdentity, or AccessToken). Connections created with ConnectionString are not supported.
 
 ```yaml
 Type: ServiceClient
@@ -269,11 +269,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## INPUTS
 
 ### None
-
 ## OUTPUTS
 
 ### Microsoft.Xrm.Sdk.Discovery.OrganizationDetail
-
 ## NOTES
 - This cmdlet requires an active internet connection to communicate with the Global Discovery Service.
 - The authenticated user must have access to at least one Dataverse environment to receive results.

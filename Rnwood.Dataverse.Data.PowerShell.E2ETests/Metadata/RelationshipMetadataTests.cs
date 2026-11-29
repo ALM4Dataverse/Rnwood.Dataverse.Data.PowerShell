@@ -1,6 +1,6 @@
 using Rnwood.Dataverse.Data.PowerShell.E2ETests.Infrastructure;
 using Rnwood.Dataverse.Data.PowerShell.Tests.Infrastructure;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Rnwood.Dataverse.Data.PowerShell.E2ETests.Metadata
@@ -58,6 +58,8 @@ try {
     Write-Host 'Cleanup - Removing test entities...'
     Invoke-WithRetry {
         Remove-DataverseEntityMetadata -Connection $connection -EntityName $entity1Name -Confirm:$false
+    }
+    Invoke-WithRetry {
         Remove-DataverseEntityMetadata -Connection $connection -EntityName $entity2Name -Confirm:$false
     }
     Write-Host '✓ Test entities deleted'

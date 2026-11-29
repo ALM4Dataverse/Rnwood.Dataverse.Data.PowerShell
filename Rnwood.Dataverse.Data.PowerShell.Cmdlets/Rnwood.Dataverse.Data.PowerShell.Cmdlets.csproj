@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyTitle>Rnwood.Dataverse.Data.PowerShell.Cmdlets</AssemblyTitle>
     <Product>Rnwood.Dataverse.Data.PowerShell</Product>
-    <Copyright>Copyright © 2023-2025 Robert Wood and project contributors</Copyright>
+    <Copyright>Copyright © 2023-2026 Robert Wood and project contributors</Copyright>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -57,7 +57,7 @@
     <PackageReference Include="Azure.Identity" Version="1.17.1" />
     <PackageReference Include="JsonSchema.Net" Version="7.4.0" />
     <PackageReference Include="YamlDotNet" Version="17.0.1" />
-    <PackageReference Include="MarkMpn.Sql4Cds.Engine" Version="10.2.0" />
+    <PackageReference Include="MarkMpn.Sql4Cds.Engine" Version="10.4.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.60">
       <PrivateAssets>all</PrivateAssets>
@@ -65,7 +65,8 @@
       <IncludeAssets>none</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Logging" Version="3.1.32" />
-    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.78.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.84.1" />
+    <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.84.1" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

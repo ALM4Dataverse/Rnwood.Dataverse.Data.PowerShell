@@ -4,7 +4,7 @@ using System.Linq;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Reflection;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.PowerPlatform.Dataverse.Client;
 using Rnwood.Dataverse.Data.PowerShell.Commands;
 using Rnwood.Dataverse.Data.PowerShell.Tests.Infrastructure;
@@ -73,6 +73,30 @@ public class GetDataverseConnectionTests : TestBase, IDisposable
     }
 
     // ===== Default Connection Management Tests =====
+
+    [Fact]
+    public void GetDataverseConnection_UseWAM_IsAvailableAsAnAuthenticationParameterSet()
+    {
+        var parameterAttributes = _cmdletType
+            .GetProperty(nameof(GetDataverseConnectionCmdlet.UseWAM))!
+            .GetCustomAttributes(typeof(ParameterAttribute), false)
+            .Cast<ParameterAttribute>();
+
+        parameterAttributes.Should().ContainSingle(attribute =>
+            attribute.ParameterSetName == "Authenticate with Web Account Manager (WAM)" &&
+            attribute.Mandatory);
+
+        foreach (var parameterName in new[] { "ClientId", "Url", "Username", "Name" })
+        {
+            var attributes = _cmdletType
+                .GetProperty(parameterName)!
+                .GetCustomAttributes(typeof(ParameterAttribute), false)
+                .Cast<ParameterAttribute>();
+
+            attributes.Should().Contain(attribute =>
+                attribute.ParameterSetName == "Authenticate with Web Account Manager (WAM)");
+        }
+    }
 
     [Fact]
     public void GetDataverseConnection_SetAsDefault_StoresConnectionAsDefault()
@@ -278,7 +302,7 @@ public class GetDataverseConnectionTests : TestBase, IDisposable
             var connections = store.ListConnections();
             connections.Should().Contain(conn1Name);
             connections.Should().Contain(conn2Name);
-            connections.Count.Should().BeGreaterOrEqualTo(2);
+            connections.Count.Should().BeGreaterThanOrEqualTo(2);
         }
         finally
         {
