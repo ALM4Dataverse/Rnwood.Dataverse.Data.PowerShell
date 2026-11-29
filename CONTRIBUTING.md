@@ -157,6 +157,39 @@ This PR adds support for batch operations and fixes a connection timeout issue.
 - .NET SDK 8.0+
 - PowerShell 7+ or PowerShell 5.1+
 
+#### Installing PowerShell
+
+The development and test commands use `pwsh` (PowerShell Core). Verify it is
+available before running them:
+
+```bash
+pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion'
+```
+
+If `pwsh` is not available, install PowerShell 7 using the official
+[PowerShell installation instructions](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+For Ubuntu, the package installation is:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y wget
+wget -q https://packages.microsoft.com/config/ubuntu/$(. /etc/os-release && echo "$VERSION_ID")/packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+rm packages-microsoft-prod.deb
+sudo apt-get update
+sudo apt-get install -y powershell
+```
+
+Then verify the installation again and confirm that the executable resolves:
+
+```bash
+pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion; Get-Command pwsh'
+```
+
+The repository's [Copilot setup workflow](.github/workflows/copilot-setup-steps.yml)
+installs and verifies the CI-tested PowerShell 7.6 LTS runtime automatically for
+Copilot coding sessions.
+
 ### Build
 
 ```bash

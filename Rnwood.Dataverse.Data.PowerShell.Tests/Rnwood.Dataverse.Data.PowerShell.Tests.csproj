@@ -38,7 +38,6 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="AwesomeAssertions" Version="9.4.0" />
-    <PackageReference Include="FakeItEasy" Version="6.2.1" />
   </ItemGroup>
   
   <!-- PowerShell runtime for test execution - enables Cmdlet.Invoke() and PSObject.Properties -->

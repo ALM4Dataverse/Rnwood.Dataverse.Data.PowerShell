@@ -11,6 +11,29 @@ The CI matrix currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.0, and 7.7.0. P
 
 The module includes runtime-specific .NET assets where available. On PowerShell Core, it selects assets matching the runtime major version and falls back to the .NET 8 assets when no matching folder is packaged. Windows PowerShell uses the .NET Framework assets.
 
+### Installing PowerShell
+
+Development and cross-platform usage require the `pwsh` command. Install
+PowerShell 7 from Microsoft's
+[platform-specific installation instructions](https://learn.microsoft.com/powershell/scripting/install/installing-powershell),
+then verify it from a new terminal:
+
+```bash
+pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion; Get-Command pwsh'
+```
+
+On Ubuntu, PowerShell can be installed with:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y wget
+wget -q https://packages.microsoft.com/config/ubuntu/$(. /etc/os-release && echo "$VERSION_ID")/packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+rm packages-microsoft-prod.deb
+sudo apt-get update
+sudo apt-get install -y powershell
+```
+
 ## Using other modules in the same session
 
 PowerShell modules that use .NET libraries share the PowerShell process. Their assemblies may therefore interact with assemblies loaded by this module; changing module import order cannot always resolve an assembly version or type-identity conflict. The module's CI tests importing it both before and after a set of commonly co-used modules:

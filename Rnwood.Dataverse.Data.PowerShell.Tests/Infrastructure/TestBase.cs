@@ -6,10 +6,10 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.ServiceModel;
-using FakeItEasy;
 using Fake4Dataverse;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.PowerPlatform.Dataverse.Client;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
@@ -216,7 +216,7 @@ namespace Rnwood.Dataverse.Data.PowerShell.Tests.Infrastructure
                 httpClient,
                 "https://fakeorg.crm.dynamics.com",
                 new Version(9, 2),
-                A.Fake<ILogger>());
+                NullLogger.Instance);
 
             return Connection;
         }
