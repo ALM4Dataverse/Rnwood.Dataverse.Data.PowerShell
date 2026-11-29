@@ -1,7 +1,7 @@
 # Validate PowerShell version requirements based on edition
 if ($PSEdition -eq 'Core') {
-    $minimumVersion = [Version]'7.4.0'
-    $maximumVersion = [Version]'7.7.0'
+    $minimumVersion = [Version]::new(7, 4)
+    $maximumVersion = [Version]::new(7, 7)
     $currentVersion = $PSVersionTable.PSVersion
     $currentMajorMinor = [Version]::new($currentVersion.Major, $currentVersion.Minor)
 
