@@ -185,8 +185,10 @@ namespace Rnwood.Dataverse.Data.PowerShell.Tests.Infrastructure
             // Create the organization service with our mock user ID
             var fakeService = env.CreateOrganizationService(_mockUserId);
             fakeService.BusinessUnitId = _mockBusinessUnitId;
+            var threadSafeFakeService =
+                new Rnwood.Dataverse.Data.PowerShell.Commands.ThreadSafeOrganizationServiceProxy(fakeService);
 
-            Service = new MockOrganizationServiceWithInterceptor(fakeService, request =>
+            Service = new MockOrganizationServiceWithInterceptor(threadSafeFakeService, request =>
             {
                 var interceptedResponse = requestInterceptor?.Invoke(request);
                 if (interceptedResponse != null)
