@@ -18,6 +18,8 @@ Remove-DataverseEntityKeyMetadata [-EntityName] <String> [-KeyName] <String> [-C
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Remove-DataverseEntityKeyMetadata cmdlet deletes an alternate key from an entity in Dataverse.
 This operation permanently removes the key definition.
 

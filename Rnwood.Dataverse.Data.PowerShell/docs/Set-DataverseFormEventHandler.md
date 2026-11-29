@@ -46,6 +46,8 @@ Set-DataverseFormEventHandler -FormId <Guid> -EventName <String> -FunctionName <
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Set-DataverseFormEventHandler cmdlet adds or updates JavaScript event handlers on Dataverse forms. It supports four event location types:
 - **Form-level events**: Events at the form root (e.g., onload, onsave)
 - **Attribute-level events**: Events with an attribute property (e.g., onchange for specific fields)

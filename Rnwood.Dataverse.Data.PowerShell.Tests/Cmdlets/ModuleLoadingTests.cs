@@ -258,6 +258,36 @@ Write-Host ""SUCCESS: all SDK assemblies loaded from cmdlets/$expectedTfm/""
     }
 
     [Fact]
+    public void Module_SdkObjectsRemainInTheIsolatedLoadContext()
+    {
+        EnsureModulePath();
+
+        var script = @"
+$object = New-DataverseSdkObject -TypeName Microsoft.Crm.Sdk.Messages.WhoAmIRequest
+$assembly = $object.GetType().Assembly
+$defaultAssembly = [System.Runtime.Loader.AssemblyLoadContext]::Default.Assemblies |
+    Where-Object { $_.GetName().Name -eq 'Microsoft.Crm.Sdk.Proxy' }
+if ($defaultAssembly) {
+    throw 'Microsoft.Crm.Sdk.Proxy was loaded into the default AssemblyLoadContext'
+}
+
+$loadContext = [System.Runtime.Loader.AssemblyLoadContext]::GetLoadContext($assembly)
+if ($loadContext -eq [System.Runtime.Loader.AssemblyLoadContext]::Default) {
+    throw 'SDK message type was created in the default AssemblyLoadContext'
+}
+
+Write-Host 'SUCCESS: SDK object was created in the isolated load context'
+";
+
+        var result = PowerShellProcessRunner.Run(script, usePowerShellCore: true, timeoutSeconds: 120);
+
+        result.StandardOutput.Should().Contain("SUCCESS",
+            because: $"SDK objects must retain the isolated assembly identity.\nFull output:\n{result.GetFullOutput()}");
+        result.Success.Should().BeTrue(
+            because: $"Script should exit cleanly.\nFull output:\n{result.GetFullOutput()}");
+    }
+
+    [Fact]
     public void Module_ServiceClientSharesLoggingAbstractionsWithDefaultLoadContext()
     {
         EnsureModulePath();

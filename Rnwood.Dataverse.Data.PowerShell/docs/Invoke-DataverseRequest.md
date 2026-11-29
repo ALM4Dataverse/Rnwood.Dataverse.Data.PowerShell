@@ -14,7 +14,7 @@ Invokes an arbitrary Dataverse request and returns the response.
 
 ### Request
 ```
-Invoke-DataverseRequest -Request <OrganizationRequest> [-BatchSize <UInt32>]
+Invoke-DataverseRequest -Request <Object> [-BatchSize <UInt32>]
  [-BypassBusinessLogicExecution <BusinessLogicTypes[]>] [-BypassBusinessLogicExecutionStepIds <Guid[]>]
  [-Retries <Int32>] [-InitialRetryDelay <Int32>] [-Connection <ServiceClient>]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
@@ -38,6 +38,8 @@ Invoke-DataverseRequest [-Method] <HttpMethod> [-Path] <String> [[-Body] <PSObje
 ## DESCRIPTION
 
 This cmdlet allows you to execute any Dataverse request message.
+
+The `-Request` parameter accepts the module's isolated `OrganizationRequest` type. Use `New-DataverseSdkObject` to construct one, or `ConvertTo-DataverseSdkObject` for a request created by another SDK assembly. Raw SDK responses returned by `-Raw` and the Request parameter set have the same isolation rule; use `ConvertFrom-DataverseSdkObject` with the caller's `[Type]` when passing them to code that references another SDK assembly.
 
 Three parameter sets are supported:
 1. **Request** - Pass an OrganizationRequest object from the SDK (returns raw OrganizationResponse)
@@ -84,7 +86,7 @@ This cmdlet supports automatic retries for transient failures using exponential 
 ### Example 1
 ```powershell
 PS C:\> Get-DataverseConnection -Url https://myorg.crm.dynamics.com -Interactive -SetAsDefault
-PS C:\> $request = new-object Microsoft.Crm.Sdk.Messages.WhoAmIRequest
+PS C:\> $request = New-DataverseSdkObject Microsoft.Crm.Sdk.Messages.WhoAmIRequest
 PS C:\> $response = Invoke-DataverseRequest -request $request
 PS C:\> $response.Results["UserId"]
 ```
@@ -112,8 +114,8 @@ Invokes `WhoAmI` using the NameAndInputs parameter set with `-Raw` switch. The r
 ### Example 4
 ```powershell
 PS C:\> Get-DataverseConnection -Url https://myorg.crm.dynamics.com -Interactive -SetAsDefault
-PS C:\> $Target = new-object Microsoft.Xrm.Sdk.EntityReference "incident", "{DC66FE5D-B854-4F9D-BA63-4CEA4257A8E9}"
-PS C:\> $Priority = new-object Microsoft.Xrm.Sdk.OptionSetValue 1
+PS C:\> $Target = New-DataverseSdkObject Microsoft.Xrm.Sdk.EntityReference -ArgumentList @("incident", "{DC66FE5D-B854-4F9D-BA63-4CEA4257A8E9}")
+PS C:\> $Priority = New-DataverseSdkObject Microsoft.Xrm.Sdk.OptionSetValue -ArgumentList 1
 PS C:\> $response = Invoke-DataverseRequest myapi_EscalateCase @{
 	Target = $Target
 	Priority = $Priority
@@ -347,13 +349,13 @@ Accept wildcard characters: False
 ```
 
 ### -Request
-Request to execute using the `OrganizationRequest` class or subclass from the SDK.
+Request to execute using the `OrganizationRequest` class or subclass from the SDK. The module uses isolated SDK assemblies; use `New-DataverseSdkObject` or `ConvertTo-DataverseSdkObject` for SDK requests created outside this module.
 
 See
 https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.organizationrequest?view=dataverse-sdk-latest
 
 ```yaml
-Type: OrganizationRequest
+Type: Object
 Parameter Sets: Request
 Aliases:
 
@@ -401,7 +403,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### Microsoft.Xrm.Sdk.OrganizationRequest
+### System.Object
 ## OUTPUTS
 
 ### System.Object

@@ -18,6 +18,8 @@ Clear-DataverseMetadataCache [-Connection <ServiceClient>] [-ProgressAction <Act
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The `Clear-DataverseMetadataCache` cmdlet clears the global metadata cache that stores entity, attribute, and relationship metadata when using the `-UseMetadataCache` parameter with Get cmdlets.
 
 The metadata cache improves performance by storing retrieved metadata in memory for reuse. However, the cache needs to be cleared when:

@@ -27,7 +27,7 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         /// <summary>
         /// Gets or sets the entity metadata object to update. When provided, all property values from the metadata object are used.
         /// </summary>
-        [Parameter(Mandatory = true, Position = 0, ParameterSetName = "ByEntityMetadata", ValueFromPipeline = true, HelpMessage = "EntityMetadata object to update")]
+        [Parameter(Mandatory = true, Position = 0, ParameterSetName = "ByEntityMetadata", ValueFromPipeline = true, HelpMessage = "EntityMetadata object to update. Use New-DataverseSdkObject or ConvertTo-DataverseSdkObject so it comes from this module's isolated SDK assembly.")]
         public EntityMetadata EntityMetadata { get; set; }
 
         /// <summary>

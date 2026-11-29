@@ -103,7 +103,7 @@ try {
             -Confirm:$false
         
         # Publish to make statuscode attribute available
-        Invoke-DataverseRequest -Connection $connection -Request (New-Object Microsoft.Crm.Sdk.Messages.PublishXmlRequest -Property @{
+        Invoke-DataverseRequest -Connection $connection -Request (New-DataverseSdkObject Microsoft.Crm.Sdk.Messages.PublishXmlRequest -Property @{
             ParameterXml = ""<importexportxml><entities><entity>$entityName</entity></entities></importexportxml>""
         })
         
@@ -128,7 +128,7 @@ try {
             -Confirm:$false
         
         # Publish changes
-        Invoke-DataverseRequest -Connection $connection -Request (New-Object Microsoft.Crm.Sdk.Messages.PublishXmlRequest -Property @{
+        Invoke-DataverseRequest -Connection $connection -Request (New-DataverseSdkObject Microsoft.Crm.Sdk.Messages.PublishXmlRequest -Property @{
             ParameterXml = ""<importexportxml><entities><entity>$entityName</entity></entities></importexportxml>""
         })
         

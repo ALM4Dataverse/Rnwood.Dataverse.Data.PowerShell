@@ -19,6 +19,8 @@ Invoke-DataverseXrmToolbox [-PackageName] <String> [-Version <String>] [-CacheDi
 
 ## DESCRIPTION
 
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
+
 The `Invoke-DataverseXrmToolbox` cmdlet downloads and executes XrmToolbox plugins directly from PowerShell. It automatically injects your current Dataverse connection into the plugin, allowing you to use XrmToolbox tools without leaving your PowerShell environment.
 
 The cmdlet handles:

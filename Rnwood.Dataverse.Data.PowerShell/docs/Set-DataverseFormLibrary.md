@@ -18,6 +18,8 @@ Set-DataverseFormLibrary -FormId <Guid> -LibraryName <String> [-LibraryUniqueId 
 ```
 
 ## DESCRIPTION
+
+SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The Set-DataverseFormLibrary cmdlet adds a new JavaScript library (web resource) to a form, or updates an existing library reference. The cmdlet validates that the web resource exists (including unpublished versions) before adding it. After adding the library, the entity is published unless is specified.
 
 ## EXAMPLES

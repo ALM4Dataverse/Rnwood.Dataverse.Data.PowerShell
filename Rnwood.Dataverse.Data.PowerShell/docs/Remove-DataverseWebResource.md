@@ -73,7 +73,7 @@ Attempts to remove the web resource but doesn't produce an error if it doesn't e
 ## PARAMETERS
 
 ### -Connection
-DataverseConnection instance obtained from Get-DataverseConnection cmdlet.
+DataverseConnection instance obtained from Get-DataverseConnection cmdlet. SDK assemblies are isolated by this module; convert external SDK connections with ConvertTo-DataverseSdkObject before passing them here. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 If not provided, uses the default connection set via Get-DataverseConnection -SetAsDefault.
 
 ```yaml
