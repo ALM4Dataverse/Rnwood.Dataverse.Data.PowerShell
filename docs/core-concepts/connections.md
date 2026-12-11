@@ -11,6 +11,14 @@ $conn = Get-DataverseConnection -url https://myorg.crm11.dynamics.com -UseWAM -U
 
 WAM connections can be saved with `-Name` and restored like other named connections.
 
+When PowerShell is hosted by another application, pass the host's native window handle with
+`-ParentWindowHandle` or set `RNWOOD_WAM_PARENT_HWND`. This makes the WAM prompt owned by the host
+window instead of appearing behind it:
+
+```powershell
+$conn = Get-DataverseConnection -url https://myorg.crm11.dynamics.com -UseWAM -ParentWindowHandle $hwnd
+```
+
 ## Default Connection
 
 You can set a connection as the default, so you don't have to pass `-Connection` to every cmdlet:
