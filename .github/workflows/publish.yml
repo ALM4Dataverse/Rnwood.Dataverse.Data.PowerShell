@@ -727,6 +727,12 @@ jobs:
               throw "Module manifest version $($manifest.Version) does not match package version $version"
           }
           
+          # Keep the release below the gallery request limit. Debug symbols and .NET XML
+          # documentation are not needed at runtime; the module help is in en-GB.
+          Get-ChildItem -Path "out/Rnwood.Dataverse.Data.PowerShell" -Recurse -File |
+            Where-Object { $_.Extension -in '.pdb', '.xml' -and $_.DirectoryName -match '\\(cmdlets|loader)\\' } |
+            Remove-Item -Force
+          
           # Package and publish the exact module bytes that will be attested.
           $modulePackageDirectory = "out/module-package"
           New-Item -ItemType Directory -Path $modulePackageDirectory -Force | Out-Null
