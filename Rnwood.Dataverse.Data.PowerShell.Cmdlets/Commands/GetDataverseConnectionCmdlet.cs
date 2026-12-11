@@ -203,6 +203,12 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         public SwitchParameter UseWAM { get; set; }
 
         /// <summary>
+        /// Gets or sets the native handle of the window that should own the WAM prompt.
+        /// </summary>
+        [Parameter(Mandatory = false, ParameterSetName = PARAMSET_WAM, HelpMessage = "Optional native window handle to own the Web Account Manager (WAM) prompt. Use this when PowerShell is hosted by another application.")]
+        public IntPtr ParentWindowHandle { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether to use device code authentication.
         /// </summary>
         [Parameter(Mandatory = true, ParameterSetName = PARAMSET_DEVICECODE, HelpMessage = "Triggers device code authentication where you will be given a URL to visit and a code to complete authentication in web browser.")]
@@ -1110,15 +1116,45 @@ Url + "/api/data/v9.2/");
             }
         }
 
-        private static IntPtr GetWamParentWindowHandle()
+        private IntPtr GetWamParentWindowHandle()
         {
+            if (ParentWindowHandle != IntPtr.Zero)
+            {
+                return ParentWindowHandle;
+            }
+
+            var configuredHandle = Environment.GetEnvironmentVariable("RNWOOD_WAM_PARENT_HWND");
+            if (!String.IsNullOrWhiteSpace(configuredHandle))
+            {
+                IntPtr parsedHandle;
+                if (configuredHandle.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (Int64.TryParse(configuredHandle.Substring(2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var hexValue))
+                    {
+                        parsedHandle = new IntPtr(hexValue);
+                        if (parsedHandle != IntPtr.Zero)
+                        {
+                            return parsedHandle;
+                        }
+                    }
+                }
+                else if (Int64.TryParse(configuredHandle, out var value))
+                {
+                    parsedHandle = new IntPtr(value);
+                    if (parsedHandle != IntPtr.Zero)
+                    {
+                        return parsedHandle;
+                    }
+                }
+            }
+
             IntPtr consoleHandle = GetConsoleWindow();
             IntPtr windowHandle = consoleHandle == IntPtr.Zero
                 ? System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle
                 : GetAncestor(consoleHandle, GetAncestorFlags.GetRootOwner);
             if (windowHandle == IntPtr.Zero)
             {
-                throw new InvalidOperationException("Unable to obtain a parent window handle for Web Account Manager (WAM) authentication.");
+                throw new InvalidOperationException("Unable to obtain a parent window handle for Web Account Manager (WAM) authentication. Pass -ParentWindowHandle or set RNWOOD_WAM_PARENT_HWND.");
             }
 
             return windowHandle;

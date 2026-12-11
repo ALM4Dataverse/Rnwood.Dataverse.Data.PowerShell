@@ -99,6 +99,21 @@ public class GetDataverseConnectionTests : TestBase, IDisposable
     }
 
     [Fact]
+    public void GetDataverseConnection_ParentWindowHandle_IsOptionalForWam()
+    {
+        var property = _cmdletType.GetProperty(nameof(GetDataverseConnectionCmdlet.ParentWindowHandle))!;
+        property.PropertyType.Should().Be(typeof(IntPtr));
+
+        var attribute = property
+            .GetCustomAttributes(typeof(ParameterAttribute), false)
+            .Cast<ParameterAttribute>()
+            .Should().ContainSingle().Subject;
+
+        attribute.ParameterSetName.Should().Be("Authenticate with Web Account Manager (WAM)");
+        attribute.Mandatory.Should().BeFalse();
+    }
+
+    [Fact]
     public void GetDataverseConnection_SetAsDefault_StoresConnectionAsDefault()
     {
         // Arrange
