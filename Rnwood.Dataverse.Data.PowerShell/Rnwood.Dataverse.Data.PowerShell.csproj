@@ -54,7 +54,12 @@
     <MSBuild Projects="../Rnwood.Dataverse.Data.PowerShell.Cmdlets/Rnwood.Dataverse.Data.PowerShell.Cmdlets.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" BuildInParallel="true">
     </MSBuild>
     <ItemGroup>
-      <CmdletsOutputs Include="../Rnwood.Dataverse.Data.PowerShell.Cmdlets/bin/$(Configuration)/**" />
+      <!-- The manifest only loads the net8.0 assemblies for PowerShell Core and the net462
+           assemblies for Windows PowerShell. Packaging net9.0/net10.0 as well triples the
+           module size (and made the PowerShell Gallery reject the 4.0.0 package with 413). -->
+      <CmdletsOutputs
+        Include="../Rnwood.Dataverse.Data.PowerShell.Cmdlets/bin/$(Configuration)/**"
+        Exclude="../Rnwood.Dataverse.Data.PowerShell.Cmdlets/bin/$(Configuration)/net9.0/**;../Rnwood.Dataverse.Data.PowerShell.Cmdlets/bin/$(Configuration)/net10.0/**" />
     </ItemGroup>
     <!-- Avoid touching timestamps for files that are identical to avoid spuriously updating downstream inputs -->
     <Copy SourceFiles="@(CmdletsOutputs)" DestinationFolder="$(OutDir)\cmdlets\%(RecursiveDir)" SkipUnchangedFiles="true" />
@@ -79,7 +84,10 @@
     <MSBuild Projects="../Rnwood.Dataverse.Data.PowerShell.Loader/Rnwood.Dataverse.Data.PowerShell.Loader.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" BuildInParallel="true">
     </MSBuild>
     <ItemGroup>
-      <LoaderOutputs Include="../Rnwood.Dataverse.Data.PowerShell.Loader/bin/$(Configuration)/**" />
+      <!-- Match the two TFM paths that the module manifest loads. -->
+      <LoaderOutputs
+        Include="../Rnwood.Dataverse.Data.PowerShell.Loader/bin/$(Configuration)/**"
+        Exclude="../Rnwood.Dataverse.Data.PowerShell.Loader/bin/$(Configuration)/net9.0/**;../Rnwood.Dataverse.Data.PowerShell.Loader/bin/$(Configuration)/net10.0/**" />
     </ItemGroup>
     <Copy SourceFiles="@(LoaderOutputs)" DestinationFolder="$(OutDir)\loader\%(RecursiveDir)" SkipUnchangedFiles="true" />
 
