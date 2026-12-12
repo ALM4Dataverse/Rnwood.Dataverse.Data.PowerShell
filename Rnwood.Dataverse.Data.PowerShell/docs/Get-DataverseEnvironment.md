@@ -15,21 +15,23 @@ Lists Dataverse environments accessible to the authenticated user.
 ### With access token
 ```
 Get-DataverseEnvironment -AccessToken <ScriptBlock> [-FriendlyName <String>] [-Geo <String>]
- [-OrganizationType <OrganizationType>] [-Timeout <UInt32>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+ [-OrganizationType <OrganizationType>] [-Timeout <UInt32>] [-DiscoveryServiceUrl <String>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### With connection
 ```
 Get-DataverseEnvironment [-Connection <ServiceClient>] [-FriendlyName <String>] [-Geo <String>]
- [-OrganizationType <OrganizationType>] [-Timeout <UInt32>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+ [-OrganizationType <OrganizationType>] [-Timeout <UInt32>] [-DiscoveryServiceUrl <String>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
 SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
-The `Get-DataverseEnvironment` cmdlet discovers and lists Microsoft Dataverse environments that the authenticated user has access to. This cmdlet uses the Global Discovery Service to enumerate available environments across all regions.
+The `Get-DataverseEnvironment` cmdlet discovers and lists Microsoft Dataverse environments that the authenticated user has access to. This cmdlet uses the Global Discovery Service to enumerate available environments across all regions. The default discovery service is the public cloud endpoint.
+
+For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. The authenticated identity must be able to acquire a token for that endpoint. When you omit `-Url` on a connection in a sovereign cloud, also set `AZURE_AUTHORITY_HOST` for `-DefaultAzureCredential` authentication.
 
 The cmdlet supports filtering by friendly name (with wildcards), geographic region, and organization type to help you quickly find specific environments.
 
@@ -126,6 +128,14 @@ if ($env) {
 
 This example searches for a specific environment by its exact friendly name.
 
+### Example 10: Discover environments in GCC High
+```powershell
+$env:AZURE_AUTHORITY_HOST = 'https://login.microsoftonline.us/'
+Get-DataverseEnvironment -DiscoveryServiceUrl 'https://globaldisco.crm.microsoftdynamics.us'
+```
+
+This example lists GCC High environments. Use `https://globaldisco.crm.dynamics.com` for public, test and preprod, `https://globaldisco.crm9.dynamics.com` for GCC, `https://globaldisco.crm.appsplatform.us` for DoD, and `https://globaldisco.crm.dynamics.cn` for China.
+
 ## PARAMETERS
 
 ### -AccessToken
@@ -158,6 +168,29 @@ Aliases:
 Required: False
 Position: Named
 Default value: None (uses default connection)
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -DiscoveryServiceUrl
+URL of the Dataverse discovery service. The default is `https://globaldisco.crm.dynamics.com` for the public cloud. Use the matching endpoint for another cloud:
+
+| Cloud | Discovery service URL |
+| --- | --- |
+| Public, test, preprod | `https://globaldisco.crm.dynamics.com` |
+| GCC | `https://globaldisco.crm9.dynamics.com` |
+| GCC High | `https://globaldisco.crm.microsoftdynamics.us` |
+| DoD | `https://globaldisco.crm.appsplatform.us` |
+| China | `https://globaldisco.crm.dynamics.cn` |
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: https://globaldisco.crm.dynamics.com
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

@@ -14,6 +14,16 @@ All commands that need a connection to Dataverse expect you to provide the conne
 So you can store the output of this command in a variable and pass it to each command that needs it.
 See the examples for this pattern below.
 
+When `-Url` is omitted, the cmdlet prompts you to select an environment from the Global Discovery Service. The default is the public cloud discovery service. For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. For `-DefaultAzureCredential` in a sovereign cloud, set `AZURE_AUTHORITY_HOST` to the matching Entra authority before calling the cmdlet.
+
+| Cloud | Discovery service URL | Entra authority |
+| --- | --- | --- |
+| Public, test, preprod | `https://globaldisco.crm.dynamics.com` | `https://login.microsoftonline.com/` |
+| GCC | `https://globaldisco.crm9.dynamics.com` | `https://login.microsoftonline.us/` |
+| GCC High | `https://globaldisco.crm.microsoftdynamics.us` | `https://login.microsoftonline.us/` |
+| DoD | `https://globaldisco.crm.appsplatform.us` | `https://login.microsoftonline.us/` |
+| China | `https://globaldisco.crm.dynamics.cn` | `https://login.chinacloudapi.cn/` |
+
 ## SYNTAX
 
 ### Get default connection
@@ -24,21 +34,21 @@ Get-DataverseConnection [-GetDefault] [-SetAsDefault] [-Timeout <UInt32>] [-Tena
 
 ### Authenticate with username and password
 ```
-Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>]
+Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-DiscoveryServiceUrl <String>]
  -Username <String> -Password <String> [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### Authenticate with client secret
 ```
-Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] -ClientId <Guid> [-Url <Uri>]
+Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] -ClientId <Guid> [-Url <Uri>] [-DiscoveryServiceUrl <String>]
  -ClientSecret <String> [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### Authenticate with client certificate
 ```
-Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] -ClientId <Guid> [-Url <Uri>]
+Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] -ClientId <Guid> [-Url <Uri>] [-DiscoveryServiceUrl <String>]
  -CertificatePath <String> [-CertificatePassword <String>] [-CertificateThumbprint <String>]
  [-CertificateStoreLocation <StoreLocation>] [-CertificateStoreName <StoreName>] [-Timeout <UInt32>]
  [-TenantId <Guid>] [-DisableAffinityCookie] [-ProgressAction <ActionPreference>] [<CommonParameters>]
@@ -46,35 +56,35 @@ Get-DataverseConnection [-SetAsDefault] [-SaveCredentials] [-Name <String>] -Cli
 
 ### Authenticate interactively
 ```
-Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-Username <String>]
+Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-DiscoveryServiceUrl <String>] [-Username <String>]
  [-Interactive] [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### Authenticate with Web Account Manager (WAM)
 ```
-Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-Username <String>]
+Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-DiscoveryServiceUrl <String>] [-Username <String>]
  [-UseWAM] [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie] [-ProgressAction <ActionPreference>]
  [<CommonParameters>]
 ```
 
 ### Authenticate using the device code flow
 ```
-Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-Username <String>]
+Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-ClientId <Guid>] [-Url <Uri>] [-DiscoveryServiceUrl <String>] [-Username <String>]
  [-DeviceCode] [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### Authenticate with DefaultAzureCredential
 ```
-Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-Url <Uri>] [-DefaultAzureCredential]
+Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-Url <Uri>] [-DiscoveryServiceUrl <String>] [-DefaultAzureCredential]
  [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie] [-ProgressAction <ActionPreference>]
  [<CommonParameters>]
 ```
 
 ### Authenticate with ManagedIdentityCredential
 ```
-Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-Url <Uri>] [-ManagedIdentity]
+Get-DataverseConnection [-SetAsDefault] [-Name <String>] [-Url <Uri>] [-DiscoveryServiceUrl <String>] [-ManagedIdentity]
  [-ManagedIdentityClientId <String>] [-Timeout <UInt32>] [-TenantId <Guid>] [-DisableAffinityCookie]
  [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
@@ -105,7 +115,7 @@ Get-DataverseConnection [-SetAsDefault] [-ListConnections] [-Timeout <UInt32>] [
 
 ### Authenticate with access token script block
 ```
-Get-DataverseConnection [-SetAsDefault] [-Url <Uri>] -AccessToken <ScriptBlock> [-Timeout <UInt32>]
+Get-DataverseConnection [-SetAsDefault] [-Url <Uri>] [-DiscoveryServiceUrl <String>] -AccessToken <ScriptBlock> [-Timeout <UInt32>]
  [-TenantId <Guid>] [-DisableAffinityCookie] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
@@ -786,6 +796,29 @@ Aliases:
 Required: False
 Position: Named
 Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -DiscoveryServiceUrl
+URL of the Dataverse discovery service used when `-Url` is omitted. The default is `https://globaldisco.crm.dynamics.com` for the public cloud. Use the matching endpoint for another cloud:
+
+| Cloud | Discovery service URL |
+| --- | --- |
+| Public, test, preprod | `https://globaldisco.crm.dynamics.com` |
+| GCC | `https://globaldisco.crm9.dynamics.com` |
+| GCC High | `https://globaldisco.crm.microsoftdynamics.us` |
+| DoD | `https://globaldisco.crm.appsplatform.us` |
+| China | `https://globaldisco.crm.dynamics.cn` |
+
+```yaml
+Type: String
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: https://globaldisco.crm.dynamics.com
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
