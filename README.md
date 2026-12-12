@@ -31,8 +31,9 @@ PowerShell Core 7.4 through 7.7 is supported on Windows, Linux, and macOS; Windo
 
 **Note**: On-premise Dataverse environments are not supported.
 
-- An XrmToolbox plugin is also available to make getting started really easy: 
-  See the [Rnwood.Dataverse.Data.PowerShell.XrmToolboxPlugin README](Rnwood.Dataverse.Data.PowerShell.XrmToolboxPlugin/README.md) for information.
+- The XrmToolbox and Power Platform ToolBox plugins now live in the
+  [Rnwood.Dataverse.Data.PowerShell-ToolboxPlugins](https://github.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell-ToolboxPlugins)
+  repository. The XrmToolbox plugin remains available from NuGet with the same package ID.
 
 ## Quick Start
 

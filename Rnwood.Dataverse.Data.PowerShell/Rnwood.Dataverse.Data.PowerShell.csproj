@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
@@ -85,18 +85,6 @@
 
   </Target>
 
-  <Target Name="BuildXrmToolboxPluginHost" AfterTargets="BuildCmdlets" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
-    <MSBuild Projects="../Rnwood.Dataverse.Data.PowerShell.XrmToolboxPluginHost/Rnwood.Dataverse.Data.PowerShell.XrmToolboxPluginHost.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" BuildInParallel="true">
-    </MSBuild>
-    <ItemGroup>
-      <XrmToolboxPluginHostOutputs Include="../Rnwood.Dataverse.Data.PowerShell.XrmToolboxPluginHost/bin/$(Configuration)/net48/**" />
-    </ItemGroup>
-    <!-- Copy to all Core TFM cmdlets folders so each runtime can find it -->
-    <Copy SourceFiles="@(XrmToolboxPluginHostOutputs)" DestinationFolder="$(OutDir)\cmdlets\net8.0\XrmToolboxPluginHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(XrmToolboxPluginHostOutputs)" DestinationFolder="$(OutDir)\cmdlets\net9.0\XrmToolboxPluginHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(XrmToolboxPluginHostOutputs)" DestinationFolder="$(OutDir)\cmdlets\net10.0\XrmToolboxPluginHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(XrmToolboxPluginHostOutputs)" DestinationFolder="$(OutDir)\cmdlets\net462\XrmToolboxPluginHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
-  </Target>
 
   <!-- Use a stable intermediate-output stamp so MSBuild can compare inputs/outputs reliably across builds -->
   <Target Name="BuildHelp" DependsOnTargets="BuildCmdlets;BuildLoader" AfterTargets="Build" Inputs="@(HelpInput)" Outputs="$(IntermediateOutputPath)help.stamp">
