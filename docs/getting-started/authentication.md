@@ -121,6 +121,27 @@ Advanced scenarios using connection strings.
 $c = Get-DataverseConnection -url https://myorg.crm11.dynamics.com -connectionstring "AuthType=ClientSecret;ClientId=3004eb1e-7a00-45e0-a1dc-6703735eac18;ClientSecret=itsasecret;Url=https://myorg.crm11.dynamics.com"
 ```
 
+## Sovereign and non-production clouds
+
+Environment discovery uses the public cloud Global Discovery Service by default. For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` to `Get-DataverseConnection` or `Get-DataverseEnvironment`:
+
+| Cloud | Discovery service URL | Entra authority |
+| --- | --- | --- |
+| Public, test, preprod | `https://globaldisco.crm.dynamics.com` | `https://login.microsoftonline.com/` |
+| GCC | `https://globaldisco.crm9.dynamics.com` | `https://login.microsoftonline.us/` |
+| GCC High | `https://globaldisco.crm.microsoftdynamics.us` | `https://login.microsoftonline.us/` |
+| DoD | `https://globaldisco.crm.appsplatform.us` | `https://login.microsoftonline.us/` |
+| China | `https://globaldisco.crm.dynamics.cn` | `https://login.chinacloudapi.cn/` |
+
+> **Support note:** Only the public cloud discovery endpoint has been tested so far. The other endpoints are implemented from Microsoft's published cloud URLs but have not been validated against live tenants. Please report results or corrections by opening an issue.
+
+For `-DefaultAzureCredential`, set `AZURE_AUTHORITY_HOST` to the Entra authority before creating the connection. When you pass `-Url`, the organization endpoint determines the Dataverse resource and discovery is not used.
+
+```powershell
+$env:AZURE_AUTHORITY_HOST = 'https://login.microsoftonline.us/'
+$c = Get-DataverseConnection -DefaultAzureCredential -DiscoveryServiceUrl 'https://globaldisco.crm.microsoftdynamics.us'
+```
+
 ## See Also
 
 - [Connection Management](../core-concepts/connections.md) - Learn about default connections, named connections, and advanced features

@@ -140,6 +140,12 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         public Uri Url { get; set; }
 
         /// <summary>
+        /// Gets or sets the Dataverse discovery service URL used when Url is not supplied.
+        /// </summary>
+        [Parameter(Mandatory = false, HelpMessage = "URL of the Dataverse discovery service. Defaults to the public cloud service.")]
+        public string DiscoveryServiceUrl { get; set; } = "https://globaldisco.crm.dynamics.com";
+
+        /// <summary>
         /// Gets or sets the client secret for authentication.
         /// </summary>
         [Parameter(Mandatory = true, ParameterSetName = PARAMSET_CLIENTSECRET, HelpMessage = "Client secret to authenticate with, as registered for the Entra ID application.")]
@@ -1285,7 +1291,7 @@ Url + "/api/data/v9.2/");
                 // Use ServiceClient.DiscoverOnlineOrganizationsAsync to get list of environments
                 var orgDetails = await ServiceClient.DiscoverOnlineOrganizationsAsync(
                 tokenProvider,
-                new Uri("https://globaldisco.crm.dynamics.com"),
+                new Uri(DiscoveryServiceUrl),
                 null,
                 null,
                 cts.Token);

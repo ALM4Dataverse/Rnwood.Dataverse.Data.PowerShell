@@ -56,6 +56,12 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
         [Parameter(Mandatory = false, HelpMessage = "Timeout for the discovery operation in seconds. Defaults to 5 minutes.")]
         public uint Timeout { get; set; } = 5 * 60;
 
+        /// <summary>
+        /// Gets or sets the Dataverse discovery service URL.
+        /// </summary>
+        [Parameter(Mandatory = false, HelpMessage = "URL of the Dataverse discovery service. Defaults to the public cloud service.")]
+        public string DiscoveryServiceUrl { get; set; } = "https://globaldisco.crm.dynamics.com";
+
         // Cancellation token source that is cancelled when the user hits Ctrl+C (StopProcessing)
         private CancellationTokenSource _userCancellationCts;
 
@@ -150,7 +156,7 @@ namespace Rnwood.Dataverse.Data.PowerShell.Commands
                 {
                     var orgDetails = ServiceClient.DiscoverOnlineOrganizationsAsync(
                         tokenProvider,
-                        new Uri("https://globaldisco.crm.dynamics.com"),
+                        new Uri(DiscoveryServiceUrl),
                         null,
                         null,
                         cts.Token).GetAwaiter().GetResult();
