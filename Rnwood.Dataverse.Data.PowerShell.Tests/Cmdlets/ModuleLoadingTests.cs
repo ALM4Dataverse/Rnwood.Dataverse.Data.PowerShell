@@ -32,6 +32,25 @@ Write-Output 'PASS'
     }
 
     [Fact]
+    public void Discovery_Cmdlets_Expose_DiscoveryServiceUrl()
+    {
+        EnsureModulePath();
+
+        var script = @"
+if (-not (Get-Command Get-DataverseEnvironment).Parameters.ContainsKey('DiscoveryServiceUrl')) {
+    throw 'Get-DataverseEnvironment must expose DiscoveryServiceUrl'
+}
+if (-not (Get-Command Get-DataverseConnection).Parameters.ContainsKey('DiscoveryServiceUrl')) {
+    throw 'Get-DataverseConnection must expose DiscoveryServiceUrl'
+}
+Write-Output 'PASS'
+";
+
+        var result = PowerShellProcessRunner.Run(script);
+        result.Success.Should().BeTrue($"Script failed: {result.GetFullOutput()}");
+    }
+
+    [Fact]
     public void Module_CanBeLoadedSuccessfully_WhenSdkAssembliesAlreadyLoaded()
     {
         EnsureModulePath();
