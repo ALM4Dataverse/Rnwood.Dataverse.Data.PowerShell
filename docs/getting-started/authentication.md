@@ -133,6 +133,8 @@ Environment discovery uses the public cloud Global Discovery Service by default.
 | DoD | `https://globaldisco.crm.appsplatform.us` | `https://login.microsoftonline.us/` |
 | China | `https://globaldisco.crm.dynamics.cn` | `https://login.chinacloudapi.cn/` |
 
+> **Support note:** Only the public cloud discovery endpoint has been tested so far. The other endpoints are implemented from Microsoft's published cloud URLs but have not been validated against live tenants. Please report results or corrections by opening an issue.
+
 For `-DefaultAzureCredential`, set `AZURE_AUTHORITY_HOST` to the Entra authority before creating the connection. When you pass `-Url`, the organization endpoint determines the Dataverse resource and discovery is not used.
 
 ```powershell

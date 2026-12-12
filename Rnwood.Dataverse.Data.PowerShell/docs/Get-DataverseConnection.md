@@ -14,7 +14,7 @@ All commands that need a connection to Dataverse expect you to provide the conne
 So you can store the output of this command in a variable and pass it to each command that needs it.
 See the examples for this pattern below.
 
-When `-Url` is omitted, the cmdlet prompts you to select an environment from the Global Discovery Service. The default is the public cloud discovery service. For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. For `-DefaultAzureCredential` in a sovereign cloud, set `AZURE_AUTHORITY_HOST` to the matching Entra authority before calling the cmdlet.
+When `-Url` is omitted, the cmdlet prompts you to select an environment from the Global Discovery Service. The default is the public cloud discovery service. For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. For `-DefaultAzureCredential` in a sovereign cloud, set `AZURE_AUTHORITY_HOST` to the matching Entra authority before calling the cmdlet. Only the public cloud endpoint has been tested so far; report results or corrections by opening an issue.
 
 | Cloud | Discovery service URL | Entra authority |
 | --- | --- | --- |

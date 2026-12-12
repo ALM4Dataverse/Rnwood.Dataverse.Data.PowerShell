@@ -31,7 +31,7 @@ Get-DataverseEnvironment [-Connection <ServiceClient>] [-FriendlyName <String>] 
 SDK object assembly identity: this parameter expects the module's isolated SDK types. Convert external SDK objects with `ConvertTo-DataverseSdkObject` first. See [Dataverse SDK assembly isolation](../../docs/core-concepts/dataverse-sdk-assembly-isolation.md).
 The `Get-DataverseEnvironment` cmdlet discovers and lists Microsoft Dataverse environments that the authenticated user has access to. This cmdlet uses the Global Discovery Service to enumerate available environments across all regions. The default discovery service is the public cloud endpoint.
 
-For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. The authenticated identity must be able to acquire a token for that endpoint. When you omit `-Url` on a connection in a sovereign cloud, also set `AZURE_AUTHORITY_HOST` for `-DefaultAzureCredential` authentication.
+For test, preprod, GCC, GCC High, DoD or China, pass `-DiscoveryServiceUrl` with that cloud's discovery endpoint. The authenticated identity must be able to acquire a token for that endpoint. When you omit `-Url` on a connection in a sovereign cloud, also set `AZURE_AUTHORITY_HOST` for `-DefaultAzureCredential` authentication. Only the public cloud endpoint has been tested so far; report results or corrections by opening an issue.
 
 The cmdlet supports filtering by friendly name (with wildcards), geographic region, and organization type to help you quickly find specific environments.
 
