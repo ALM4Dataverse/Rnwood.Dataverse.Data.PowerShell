@@ -489,93 +489,6 @@ jobs:
           }
       
 
-      # Build and pack XrmToolbox Plugin (Windows only - requires .NET Framework 4.8)
-      - if: ${{ matrix.os == 'windows-latest' }}
-        name: Build and Pack XrmToolbox Plugin
-        shell: pwsh
-        run: |
-          $version = ""
-          if ($env:GITHUB_REF -like "refs/tags/*") {
-             $version = $env:GITHUB_REF -replace "refs/tags/", ""
-          } elseif (Test-Path ci-version.txt) {
-             $version = Get-Content -Path ci-version.txt -Raw
-             $version = $version.Trim()
-          } else {
-             Write-Error "ci-version.txt not found and not a tag build. Cannot determine version."
-             exit 1
-          }
-          
-          if ([string]::IsNullOrWhiteSpace($version)) {
-             Write-Error "Version is empty. Cannot proceed with pack."
-             exit 1
-          }
-          
-          Write-Host "Using version: $version"
-          
-          $releaseNotes = ""
-          if (Test-Path release-notes.txt) {
-             $releaseNotes = Get-Content -Path release-notes.txt -Raw
-             # Remove list item hyphens at the start of lines that could be interpreted as switches
-             # Match start of line (or after newline) followed by optional whitespace, hyphen, and space
-             $releaseNotes = $releaseNotes -replace '(?m)^\s*-\s+', ''
-             # Replace newlines with space for single line
-             $releaseNotes = $releaseNotes -replace "`r`n", " " -replace "`n", " "
-             # Collapse multiple spaces
-             $releaseNotes = $releaseNotes -replace '\s+', ' '
-             $releaseNotes = $releaseNotes.Trim()
-          }
-          
-          Write-Host "Using release notes: $releaseNotes"
-          
-          # Build argument array to avoid shell parsing issues
-          # Use explicit quoting for release notes to handle special characters
-          
-          # Extract base version for assembly (without prerelease suffix)
-          # AssemblyVersion uses x.y.z.w format (prerelease suffixes like -ci20251127001 are not supported)
-          $assemblyVersion = $version -replace '-.*', ''
-          
-          # Ensure version has 4 parts (x.y.z.w) for XrmToolbox plugin store validation
-          # XrmToolbox does exact comparison between NuGet package version and assembly version
-          $versionParts = $assemblyVersion.Split('.')
-          while ($versionParts.Count -lt 4) {
-              $versionParts += '0'
-          }
-          $assemblyVersion = $versionParts -join '.'
-          Write-Host "Assembly version (4-part): $assemblyVersion"
-          
-          # Use the 4-part version for both package and assembly to ensure they match exactly
-          $packArgs = @(
-              'pack'
-              './Rnwood.Dataverse.Data.PowerShell.XrmToolboxPluginLoader/Rnwood.Dataverse.Data.PowerShell.XrmToolboxPluginLoader.csproj'
-              '-c'
-              'Release'
-              "-p:PackageVersion=$assemblyVersion"
-              "-p:Version=$assemblyVersion"
-              '-o'
-              'out/nuget'
-          )
-          
-          # Only add release notes if they exist to avoid empty parameter issues
-          if (-not [string]::IsNullOrWhiteSpace($releaseNotes)) {
-              $escapedreleasenotes = $releaseNotes.Replace('"', '\"')
-              $packArgs += "-p:PackageReleaseNotes=`"$escapedreleasenotes`""
-          }
-          
-          & dotnet @packArgs
-          if ($LASTEXITCODE -ne 0) {
-              Write-Error "dotnet pack failed with exit code $LASTEXITCODE"
-              exit $LASTEXITCODE
-          }
-          
-          # Verify the nupkg was created
-          $nupkgFiles = Get-ChildItem -Path 'out/nuget/*.nupkg' -ErrorAction SilentlyContinue
-          if ($nupkgFiles) {
-              Write-Host "Successfully created package(s): $($nupkgFiles.Name -join ', ')"
-          } else {
-              Write-Error "No .nupkg file was created in out/nuget/"
-              exit 1
-          }
-      
       # Publish xUnit test results to GitHub
       - name: Publish Infrastructure Test Results
         uses: dorny/test-reporter@2bf7bc7bba0f63da7f183274c61b24c27fb03989 # v3
@@ -603,7 +516,6 @@ jobs:
           name: module-${{ matrix.test_set }}-${{ matrix.os }}-${{ matrix.powershell_version }}
           path: |
             out/Rnwood.Dataverse.Data.PowerShell/
-            out/nuget/
             release-notes.md
             release-notes.txt
             ci-version.txt
@@ -686,7 +598,7 @@ jobs:
           name: module-e2e-minimal-windows-latest-5
           path: .
       
-      - name: Publish to PS Gallery and Nuget (XrmToolbox Plugin)
+      - name: Publish to PowerShell Gallery
         env:
           NUGET_KEY: ${{ secrets.NUGET_KEY }}
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -768,27 +680,11 @@ jobs:
               throw "PowerShell Gallery publish failed with exit code $LASTEXITCODE"
           }
 
-          # Publish XrmToolbox Plugin to NuGet (if package exists)
-          $nupkgFiles = Get-ChildItem -Path 'out/nuget/*.nupkg' -ErrorAction SilentlyContinue
-          if ($nupkgFiles) {
-              Write-Host "Publishing XrmToolbox Plugin to NuGet..."
-              foreach ($nupkg in $nupkgFiles) {
-                  Write-Host "  Pushing $($nupkg.FullName)..."
-                  dotnet nuget push $nupkg.FullName -k $env:NUGET_API_KEY -s https://api.nuget.org/v3/index.json --skip-duplicate
-                  if ($LASTEXITCODE -ne 0) {
-                      throw "NuGet publish failed for $($nupkg.Name) with exit code $LASTEXITCODE"
-                  }
-              }
-          } else {
-              Write-Warning "No XrmToolbox Plugin nupkg found in out/nuget/ - skipping NuGet publish"
-          }
-
       - name: Attest release packages
-        if: ${{ hashFiles('out/nuget/*.nupkg', 'out/module-package/*.nupkg') != '' }}
+        if: ${{ hashFiles('out/module-package/*.nupkg') != '' }}
         uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45 # v2
         with:
           subject-path: |
-            out/nuget/*.nupkg
             out/module-package/*.nupkg
       
       - name: Update GitHub Release Description
@@ -960,21 +856,6 @@ jobs:
               data: assetData
             });
 
-            // Upload the XrmToolbox Plugin NuGet package
-            const nugetDir = 'out/nuget';
-            if (fs.existsSync(nugetDir)) {
-              const nugetFiles = fs.readdirSync(nugetDir).filter(f => f.endsWith('.nupkg'));
-              for (const file of nugetFiles) {
-                const nugetData = fs.readFileSync(path.join(nugetDir, file));
-                await github.rest.repos.uploadReleaseAsset({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  release_id: release.data.id,
-                  name: file,
-                  data: nugetData
-                });
-              }
-            }
       
       - name: Publish CI Build to PowerShell Gallery
         env:
@@ -1045,6 +926,3 @@ jobs:
         with:
           subject-path: out/module-package/*.nupkg
 
-          # NOTE: XrmToolbox Plugin is NOT published to NuGet from CI builds
-          # Only release builds (publish job) should push to NuGet to avoid 
-          # XrmToolbox plugin store validation issues with prerelease versions
