@@ -6,10 +6,10 @@
     <authors>Rob Wood &lt;rob@rnwood.co.uk&gt;</authors>
     <owners>Rob Wood</owners>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <licenseUrl>https://github.com/rnwood/Rnwood.Dataverse.Data.PowerShell/blob/main/LICENSE</licenseUrl>
+    <licenseUrl>https://github.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell/blob/main/LICENSE</licenseUrl>
     <description>Dataverse data manipulation cmdlets</description>
-    <projectUrl>https://github.com/rnwood/Rnwood.Dataverse.Data.PowerShell</projectUrl>
-    <iconUrl>https://raw.githubusercontent.com/rnwood/Rnwood.Dataverse.Data.PowerShell/main/icon.png</iconUrl>
+    <projectUrl>https://alm4dataverse.github.io/powershell/</projectUrl>
+    <iconUrl>https://raw.githubusercontent.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell/main/icon.png</iconUrl>
     <copyright>(c) 2024-2026 Robert Wood and project contributors. See licence.</copyright>
     <tags>PSModule PowerShell Dataverse Dynamics 365</tags>
   </metadata>
