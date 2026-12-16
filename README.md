@@ -8,6 +8,8 @@ This module works in PowerShell Desktop and PowerShell Core, supporting Windows,
 
 PowerShell Core 7.4 through 7.7 is supported on Windows, Linux, and macOS; Windows PowerShell 5.1 is supported on Windows. PowerShell Core versions below 7.4 and above 7.7 are not supported. CI currently tests PowerShell 5.1, 7.4.14, 7.5.5, 7.6.10, and 7.7.0 on the platforms listed in the [compatibility guide](docs/getting-started/module-compatibility.md). That guide also documents why these versions remain covered, tested companion-module versions, and troubleshooting steps for assembly-loading conflicts.
 
+Read the versioned documentation, including the full cmdlet reference, at [alm4dataverse.github.io/powershell](https://alm4dataverse.github.io/powershell/).
+
 ## Features
 
 - Creating, updating, upserting and deleting records, including M:M records
