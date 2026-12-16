@@ -622,7 +622,6 @@ jobs:
             }
           }
           
-          $content | Set-Content -Path $manifestPath -Encoding UTF8
           # The manifest contains a dynamic NestedModules expression, which
           # Import-PowerShellDataFile intentionally refuses to evaluate.
           $versionMatch = [regex]::Match(
@@ -633,7 +632,23 @@ jobs:
             Write-Error "ModuleVersion was not found in $manifestPath"
             exit 1
           }
-          $version = $versionMatch.Groups[1].Value
+          $version = $versionMatch.Groups[1].Value.TrimStart('v')
+          $docsUrl = "https://alm4dataverse.github.io/powershell/v$version/"
+          if ($content -notmatch "ProjectUri\s*=") {
+            throw "ProjectUri was not found in $manifestPath"
+          }
+          $content = $content -replace "ProjectUri\s*=\s*'[^']*'", "ProjectUri = '$docsUrl'"
+          $content = $content -replace 'ProjectUri\s*=\s*"[^"]*"', "ProjectUri = '$docsUrl'"
+          $content | Set-Content -Path $manifestPath -Encoding UTF8
+
+          $nuspecPath = "Rnwood.Dataverse.Data.PowerShell.nuspec"
+          $nuspec = Get-Content -Path $nuspecPath -Raw
+          if ($nuspec -notmatch '<projectUrl>[^<]*</projectUrl>') {
+            throw "projectUrl was not found in $nuspecPath"
+          }
+          $nuspec = $nuspec -replace '<projectUrl>[^<]*</projectUrl>', "<projectUrl>$docsUrl</projectUrl>"
+          $nuspec | Set-Content -Path $nuspecPath -Encoding UTF8
+
           $manifest = Test-ModuleManifest -Path $manifestPath -ErrorAction Stop
           if ($manifest.Version.ToString() -ne $version) {
               throw "Module manifest version $($manifest.Version) does not match package version $version"
@@ -702,8 +717,8 @@ jobs:
             
             // Build enhanced release body with PowerShell Gallery and installation links
             const galleryUrl = `https://www.powershellgallery.com/packages/Rnwood.Dataverse.Data.PowerShell/${version}`;
-            const installDocsUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/getting-started/installation.md`;
-            const readmeUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}#installation`;
+            const docsUrl = `https://alm4dataverse.github.io/powershell/v${version}/`;
+            const installDocsUrl = `${docsUrl}getting-started/installation/`;
             
             // Preserve any existing body text
             const existingBody = release.body || '';
@@ -717,7 +732,7 @@ jobs:
             enhancedBody += '```\n\n';
             enhancedBody += 'For more installation options, see:\n';
             enhancedBody += `- [Installation Guide](${installDocsUrl})\n`;
-            enhancedBody += `- [Quick Start in README](${readmeUrl})\n\n`;
+            enhancedBody += `- [Documentation for ${version}](${docsUrl})\n\n`;
             enhancedBody += '## Changes\n\n';
             enhancedBody += releaseNotes;
             if (existingBody) {
@@ -814,8 +829,8 @@ jobs:
             
             // Build release body with PowerShell Gallery and installation links
             const galleryUrl = `https://www.powershellgallery.com/packages/Rnwood.Dataverse.Data.PowerShell/${version}`;
-            const installDocsUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/docs/getting-started/installation.md`;
-            const readmeUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}#installation`;
+            const docsUrl = 'https://alm4dataverse.github.io/powershell/latest/';
+            const installDocsUrl = `${docsUrl}getting-started/installation/`;
             
             let releaseBody = `Automated CI build from commit ${shortSha}\n\n`;
             releaseBody += '**This is a prerelease version for testing purposes.**\n\n';
@@ -827,7 +842,7 @@ jobs:
             releaseBody += '```\n\n';
             releaseBody += 'For more installation options, see:\n';
             releaseBody += `- [Installation Guide](${installDocsUrl})\n`;
-            releaseBody += `- [Quick Start in README](${readmeUrl})\n\n`;
+            releaseBody += `- [Main preview documentation](${docsUrl})\n\n`;
             releaseBody += '## Changes\n\n';
             releaseBody += releaseNotes;
             releaseBody += '\n\n---\n';
@@ -880,9 +895,24 @@ jobs:
             }
           }
           
-          $content | Set-Content -Path $manifestPath -Encoding UTF8
           $version = Get-Content -Path "ci-version.txt" -Raw
-          $version = $version.Trim()
+          $version = $version.Trim().TrimStart('v')
+          $docsUrl = 'https://alm4dataverse.github.io/powershell/latest/'
+          if ($content -notmatch "ProjectUri\s*=") {
+            throw "ProjectUri was not found in $manifestPath"
+          }
+          $content = $content -replace "ProjectUri\s*=\s*'[^']*'", "ProjectUri = '$docsUrl'"
+          $content = $content -replace 'ProjectUri\s*=\s*"[^"]*"', "ProjectUri = '$docsUrl'"
+          $content | Set-Content -Path $manifestPath -Encoding UTF8
+
+          $nuspecPath = "Rnwood.Dataverse.Data.PowerShell.nuspec"
+          $nuspec = Get-Content -Path $nuspecPath -Raw
+          if ($nuspec -notmatch '<projectUrl>[^<]*</projectUrl>') {
+            throw "projectUrl was not found in $nuspecPath"
+          }
+          $nuspec = $nuspec -replace '<projectUrl>[^<]*</projectUrl>', "<projectUrl>$docsUrl</projectUrl>"
+          $nuspec | Set-Content -Path $nuspecPath -Encoding UTF8
+
           Test-ModuleManifest -Path $manifestPath -ErrorAction Stop | Out-Null
           
           # Package and publish the exact module bytes that will be attested.
