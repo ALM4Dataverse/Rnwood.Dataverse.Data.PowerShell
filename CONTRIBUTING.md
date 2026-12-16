@@ -226,6 +226,9 @@ dotnet test ./Rnwood.Dataverse.Data.PowerShell.E2ETests/Rnwood.Dataverse.Data.Po
 - Run `updatehelp.ps1` to sync documentation
 - Add examples that demonstrate the new functionality
 - Update README features list and docs/ files.
+- Follow the [user documentation style](AGENTS.md#user-documentation-style): keep user guides and cmdlet
+  help plain and task-focused, keep maintainer/build detail in contributor docs, and use
+  version-specific documentation links in package metadata and release notes.
 
 ## Questions?
 

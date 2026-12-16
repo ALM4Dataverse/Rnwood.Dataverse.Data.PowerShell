@@ -420,6 +420,31 @@ docs: update installation instructions
 4. Run `buildhelp.ps1` to generate MAML XML
 5. Verify help displays correctly: `Get-Help YourCmdlet -Full`
 
+### User documentation style
+
+README files, guides, cmdlet help/markdown pages, release notes and package metadata are read by
+users, not maintainers:
+
+- Write for the person completing the task. Lead with the goal and recommended path, state
+  prerequisites and permissions, and give copy-and-run examples with placeholder values.
+- Use plain language. Expand acronyms and explain necessary technical terms on first use. Keep
+  internal class/method/script names, workflow YAML, build/test details, implementation quirks and
+  maintainer observations out of user guides and cmdlet help unless the user must act on them.
+- Keep guides task-focused and sections short. Put exhaustive option details in the relevant
+  reference or cmdlet help page and link instead of repeating them.
+- Keep README, `docs/`, cmdlet help attributes and generated help consistent. Verify commands,
+  parameter names, option values, links and heading anchors against the implementation; remove
+  stale or contradictory instructions.
+- Do not put build, test, packaging or release steps in user-facing READMEs or overview pages; keep
+  them in `CONTRIBUTING.md` or maintainer documentation.
+- Package metadata (`ProjectUri`/`projectUrl`) and generated release notes must link to the
+  documentation for the matching release version (stable version path), not a floating URL except
+  where no release docs exist for a CI prerelease. Keep the release workflow and metadata in sync
+  when changing package links.
+- Update every affected README, guide, reference, example, package metadata and release-notes
+  generator in the same change. Validate Markdown links, anchors, examples and commands before
+  merging.
+
 ### Debugging Failed Tests
 
 **Infrastructure Tests:**
