@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/Fake4Dataverse/.github/workflows"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "nuget"
+    directories:
+      - "/Rnwood.Dataverse.Data.PowerShell"
+      - "/Rnwood.Dataverse.Data.PowerShell.Cmdlets"
+      - "/Rnwood.Dataverse.Data.PowerShell.E2ETests"
+      - "/Rnwood.Dataverse.Data.PowerShell.Loader"
+      - "/Rnwood.Dataverse.Data.PowerShell.Tests"
+      - "/Fake4Dataverse/benchmarks/Fake4Dataverse.Benchmarks"
+      - "/Fake4Dataverse/samples/Fake4Dataverse.Samples.AccountService"
+      - "/Fake4Dataverse/samples/Fake4Dataverse.Samples.AccountService.Tests"
+      - "/Fake4Dataverse/samples/Fake4Dataverse.Samples.Plugin"
+      - "/Fake4Dataverse/samples/Fake4Dataverse.Samples.Plugin.Tests"
+      - "/Fake4Dataverse/src/Fake4Dataverse"
+      - "/Fake4Dataverse/src/Fake4Dataverse.AwesomeAssertions"
+      - "/Fake4Dataverse/src/Fake4Dataverse.FakeItEasy"
+      - "/Fake4Dataverse/src/Fake4Dataverse.FluentAssertions"
+      - "/Fake4Dataverse/src/Fake4Dataverse.Moq"
+      - "/Fake4Dataverse/src/Fake4Dataverse.Shouldly"
+      - "/Fake4Dataverse/src/Fake4Dataverse.Spkl"
+      - "/Fake4Dataverse/tests/Fake4Dataverse.Tests"
+      - "/Fake4Dataverse/tools/Fake4Dataverse.Tool"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
