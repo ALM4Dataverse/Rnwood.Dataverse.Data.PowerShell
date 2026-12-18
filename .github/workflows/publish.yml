@@ -584,7 +584,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install NuGet CLI
-        uses: NuGet/setup-nuget@d105a947828025cd7a980103c35ba2bfae586d0f # v2
+        uses: NuGet/setup-nuget@b26b823c478ee115be5c9403e62c90b0bf943843 # v3.1.0
 
       - name: Log in to NuGet with Trusted Publishing
         id: nuget-login
@@ -762,7 +762,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install NuGet CLI
-        uses: NuGet/setup-nuget@d105a947828025cd7a980103c35ba2bfae586d0f # v2
+        uses: NuGet/setup-nuget@b26b823c478ee115be5c9403e62c90b0bf943843 # v3.1.0
       
       - name: Download build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
