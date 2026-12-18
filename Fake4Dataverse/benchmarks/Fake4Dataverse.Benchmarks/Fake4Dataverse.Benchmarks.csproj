@@ -13,7 +13,7 @@
     <NoWarn>$(NoWarn);NU1701;MSB3277;CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.14.*" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.*" />
   </ItemGroup>
   <!-- FakeXrmEasy v1 — net462 only (depends on System.Activities from .NET Framework) -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
