@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AwesomeAssertions" Version="7.*" />
+    <PackageReference Include="AwesomeAssertions" Version="9.*" />
   </ItemGroup>
 
   <ItemGroup>
