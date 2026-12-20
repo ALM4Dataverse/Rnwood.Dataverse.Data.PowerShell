@@ -56,9 +56,9 @@
     <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.10" />
   </ItemGroup>
   
-  <!-- Fake4Dataverse for mocking -->
+  <!-- Fake4Dataverse for mocking (published from ALM4Dataverse/Fake4Dataverse) -->
   <ItemGroup>
-    <ProjectReference Include="..\Fake4Dataverse\src\Fake4Dataverse\Fake4Dataverse.csproj" />
+    <PackageReference Include="Fake4Dataverse" Version="0.1.0" />
   </ItemGroup>
   
   <!-- Project reference to cmdlets -->
