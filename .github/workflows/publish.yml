@@ -491,7 +491,7 @@ jobs:
 
       # Publish xUnit test results to GitHub
       - name: Publish Infrastructure Test Results
-        uses: dorny/test-reporter@2bf7bc7bba0f63da7f183274c61b24c27fb03989 # v3
+        uses: dorny/test-reporter@f20135702d9b2d495c22b76de2fc3d8b4be48c7b # v3
         if: ${{ always() && steps.run-tests.outputs.infra_tests_executed == 'true' }}
         with:
           name: Infrastructure Tests (${{ matrix.test_set }}, ${{ matrix.os }}, PS ${{ matrix.powershell_version }})
@@ -501,7 +501,7 @@ jobs:
       
       # Publish E2E test results to GitHub
       - name: Publish E2E Test Results
-        uses: dorny/test-reporter@2bf7bc7bba0f63da7f183274c61b24c27fb03989 # v3
+        uses: dorny/test-reporter@f20135702d9b2d495c22b76de2fc3d8b4be48c7b # v3
         if: ${{ always() && steps.run-tests.outputs.e2e_tests_executed == 'true' }}
         with:
           name: E2E Tests (${{ matrix.test_set }}, ${{ matrix.os }}, PS ${{ matrix.powershell_version }})
